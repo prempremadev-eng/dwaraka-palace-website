@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dwaraka Palace | Seaside Wedding Venue &amp; Mandapam</title>
+  <meta name="description" content="Dwaraka Palace – a seaside wedding venue with a grand illuminated mandapam, floral entrance arches, refreshment lounge, seaside photo booths and ample car parking. Watch the cinematic night walkthrough.">
+  <meta name="keywords" content="Dwaraka Palace, wedding venue, wedding mandapam, marriage hall, seaside wedding, wedding hall near me, reception venue">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dwaraka Palace | Seaside Wedding Venue">
+  <meta property="og:description" content="Seaside celebrations &amp; memories. Take a cinematic night walkthrough of the venue.">
+  <meta property="og:image" content="images/poster.jpg">
+  <meta name="theme-color" content="#0a0f24">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EventVenue",
+    "name": "Dwaraka Palace",
+    "description": "Seaside wedding venue with illuminated mandapam, floral arches, refreshment lounge and car parking.",
+    "image": "images/01-mainentrance.jpg"
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav" id="top">
+  <a class="brand" href="#top">Dwaraka <span>Palace</span></a>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+  <nav class="links">
+    <a href="#walkthrough">Walkthrough</a>
+    <a href="#gallery">Venue Tour</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <video class="hero-video" autoplay muted loop playsinline poster="images/poster.jpg">
+    <source src="video/hero-loop.mp4" type="video/mp4">
+  </video>
+  <div class="hero-shade"></div>
+  <div class="hero-content">
+    <h1>Dwaraka Palace</h1>
+    <p class="tagline">Seaside celebrations &amp; memories</p>
+    <div class="hero-actions">
+      <a class="btn gold" href="#walkthrough">▶ Watch the Walkthrough</a>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#about" aria-label="Scroll down">⌄</a>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap narrow reveal">
+    <h2>Where your wedding meets the sea breeze</h2>
+    <p>From the flower-laden entrance arch to the glowing mandapam and the lantern-lit seaside garden, every corner of Dwaraka Palace is dressed to welcome your family and guests. Walk through the venue at night, just as your guests will see it.</p>
+    <div class="stats">
+      <div><strong>Grand</strong><span>Illuminated mandapam</span></div>
+      <div><strong>Seaside</strong><span>Garden &amp; photo arches</span></div>
+      <div><strong>Spacious</strong><span>Car parking</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="walkthrough" id="walkthrough">
+  <div class="wrap reveal">
+    <h2>Take the tour</h2>
+    <div class="video-frame">
+      <video controls preload="metadata" poster="images/poster.jpg">
+        <source src="video/dwaraka-palace-walkthrough-720p.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="gallery-section" id="gallery">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Step by step, from gate to garden</h2>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Photo sets">
+      <button class="tab" role="tab" data-set="night" aria-selected="true">🌙 Night View</button>
+      <button class="tab" role="tab" data-set="day" aria-selected="false">☀️ Day View</button>
+      <button class="tab" role="tab" data-set="stage" aria-selected="false">💐 Stage Designs</button>
+      <button class="tab" role="tab" data-set="real" aria-selected="false">📷 Real Venue</button>
+    </div>
+    <div class="gallery" id="galleryGrid"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p class="brand">Dwaraka <span>Palace</span></p>
+  <p>Seaside celebrations &amp; memories</p>
+  <p class="small">© <span id="year"></span> Dwaraka Palace. All rights reserved.</p>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" aria-label="Close">×</button>
+  <button class="lb-prev" aria-label="Previous">‹</button>
+  <figure><img id="lbImg" src="images/01-mainentrance.jpg" alt="Dwaraka Palace venue photo"><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-next" aria-label="Next">›</button>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
