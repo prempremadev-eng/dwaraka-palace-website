@@ -81,6 +81,9 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.2rem; }
 .tab { font: inherit; font-weight: 500; padding: .6rem 1.3rem; border-radius: 999px; border: 1px solid rgba(217,180,107,.45); background: transparent; color: var(--ivory); cursor: pointer; transition: background .25s, color .25s; }
 .tab:hover { background: rgba(217,180,107,.12); }
 .tab[aria-selected="true"] { background: var(--gold); color: #2a1d05; border-color: var(--gold); }
+.random-btn { margin-left: auto; font: inherit; font-weight: 500; padding: .6rem 1.4rem; border-radius: 999px; border: 1px dashed var(--gold); background: rgba(217,180,107,.08); color: var(--gold-soft); cursor: pointer; transition: background .25s, transform .25s; }
+.random-btn:hover { background: rgba(217,180,107,.2); transform: rotate(-2deg); }
+@media (max-width: 820px) { .random-btn { margin-left: 0; } }
 
 /* Footer */
 .footer { text-align: center; padding: 3rem 1rem; border-top: 1px solid rgba(217,180,107,.2); color: var(--muted); }

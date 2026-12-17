@@ -53,8 +53,47 @@ const stage = [
   ["stage/11-romantic-floral-wedding-ceremony-setting", "White Floral Romance", "Pastel rose arch and white chairs"],
   ["stage/12-rustic-tropical-evening-wedding-ceremony", "Tropical Hut Stage", "Thatched mandap under string lights"],
 ];
-const SETS = { night, day, stage, real };
+const designs = [
+  ["designs/01-annotated-wedding-entrance-decor-guide", "Annotated Wedding Entrance Décor Guide", "Design idea #01"],
+  ["designs/02-candlelit-luxury-wedding-courtyard", "Candlelit Luxury Wedding Courtyard", "Design idea #02"],
+  ["designs/03-elegant-evening-wedding-entrance", "Elegant Evening Wedding Entrance", "Design idea #03"],
+  ["designs/04-elegant-wedding-entrance-at-dwaraka-palace", "Elegant Wedding Entrance at Dwaraka Palace", "Design idea #04"],
+  ["designs/05-red-carpet-night-arch", "Red Carpet Night Arch", "Design idea #05"],
+  ["designs/06-golden-elephant-wedding-celebration", "Golden Elephant Wedding Celebration", "Design idea #06"],
+  ["designs/07-golden-elephant-wedding-entrance", "Golden Elephant Wedding Entrance", "Design idea #07"],
+  ["designs/08-golden-hearts-at-the-grand-wedding-entrance", "Golden Hearts at the Grand Wedding Entrance", "Design idea #08"],
+  ["designs/09-illuminated-wedding-facade-with-ornamental-hearts", "Illuminated Wedding Facade with Ornamental Hearts", "Design idea #09"],
+  ["designs/10-kerala-wedding-celebration-at-golden-hour", "Kerala Wedding Celebration at Golden Hour", "Design idea #10"],
+  ["designs/11-kerala-wedding-celebration-entrance", "Kerala Wedding Celebration Entrance", "Design idea #11"],
+  ["designs/12-kerala-wedding-celebration-with-elephants-and-drummers", "Kerala Wedding Celebration with Elephants and Drummers", "Design idea #12"],
+  ["designs/13-kerala-wedding-courtyard-at-sunset", "Kerala Wedding Courtyard at Sunset", "Design idea #13"],
+  ["designs/14-kerala-wedding-procession-at-sunset", "Kerala Wedding Procession at Sunset", "Design idea #14"],
+  ["designs/15-kerala-wedding-procession-with-elephants-and-drummers", "Kerala Wedding Procession with Elephants and Drummers", "Design idea #15"],
+  ["designs/16-lavish-midnight-wedding-hall-entrance", "Lavish Midnight Wedding Hall Entrance", "Design idea #16"],
+  ["designs/17-lavish-purple-and-gold-wedding-entrance", "Lavish Purple and Gold Wedding Entrance", "Design idea #17"],
+  ["designs/18-luminous-purple-wedding-entrance", "Luminous Purple Wedding Entrance", "Design idea #18"],
+  ["designs/19-luxurious-twilight-wedding-entrance", "Luxurious Twilight Wedding Entrance", "Design idea #19"],
+  ["designs/20-luxury-wedding-venue-with-elephants-and-peacocks", "Luxury Wedding Venue with Elephants and Peacocks", "Design idea #20"],
+  ["designs/21-opulent-indian-wedding-entrance-at-night", "Opulent Indian Wedding Entrance at Night", "Design idea #21"],
+  ["designs/22-opulent-nighttime-wedding-hall-entrance", "Opulent Nighttime Wedding Hall Entrance", "Design idea #22"],
+  ["designs/23-ornate-indian-wedding-entrance-at-night", "Ornate Indian Wedding Entrance at Night", "Design idea #23"],
+  ["designs/24-romantic-garden-wedding-entrance", "Romantic Garden Wedding Entrance", "Design idea #24"],
+  ["designs/25-romantic-heartlit-wedding-entrance", "Romantic Heartlit Wedding Entrance", "Design idea #25"],
+  ["designs/26-romantic-wedding-courtyard-entrance", "Romantic Wedding Courtyard Entrance", "Design idea #26"],
+  ["designs/27-royal-wedding-carriage-procession", "Royal Wedding Carriage Procession", "Design idea #27"],
+  ["designs/28-sunny-wedding-venue-with-golden-floral-decor", "Sunny Wedding Venue with Golden Floral Decor", "Design idea #28"],
+  ["designs/29-sunset-wedding-entrance-with-carriage", "Sunset Wedding Entrance with Carriage", "Design idea #29"],
+  ["designs/30-twilight-courtyard-thank-you-entrance", "Twilight Courtyard Thank You Entrance", "Design idea #30"],
+  ["designs/31-twilight-elephant-wedding-entrance", "Twilight Elephant Wedding Entrance", "Design idea #31"],
+  ["designs/32-twilight-wedding-carriage-arrival", "Twilight Wedding Carriage Arrival", "Design idea #32"],
+  ["designs/33-twilight-wedding-celebration-venue", "Twilight Wedding Celebration Venue", "Design idea #33"],
+  ["designs/34-twilight-wedding-entrance-pathway", "Twilight Wedding Entrance Pathway", "Design idea #34"],
+  ["designs/35-twilight-wedding-entrance-with-golden-lanterns", "Twilight Wedding Entrance with Golden Lanterns", "Design idea #35"],
+  ["designs/36-twilight-wedding-lane-of-flowers", "Twilight Wedding Lane of Flowers", "Design idea #36"],
+];
+const SETS = { night, day, stage, designs, real };
 let PHOTOS = night;
+let currentSet = "night";
 
 // Build gallery
 const grid = document.getElementById("galleryGrid");
@@ -71,9 +110,19 @@ function renderGallery(key) {
     tile.addEventListener("click", () => openLightbox(i));
     grid.appendChild(tile);
   });
+  currentSet = key;
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.set === key));
 }
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => renderGallery(t.dataset.set)));
+// Random: open a random photo from the current tab (never the same one twice in a row)
+let lastRandom = -1;
+document.getElementById("randomBtn").addEventListener("click", () => {
+  let i;
+  do { i = Math.floor(Math.random() * PHOTOS.length); } while (PHOTOS.length > 1 && i === lastRandom);
+  lastRandom = i;
+  openLightbox(i);
+});
+
 const startSet = new URLSearchParams(location.search).get("set");
 renderGallery(SETS[startSet] ? startSet : "night");
 
