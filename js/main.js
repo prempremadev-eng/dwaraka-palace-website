@@ -218,6 +218,43 @@ REFS.forEach((v) => {
   refList.appendChild(box);
 });
 
+// Video analysis: [start second, place, what was used, our own photo of the same place]
+const ANALYSIS = [
+  { id: "02z-szKVCow", title: "வீடியோ 1: கோயில் பாணி கல்யாணம்", by: "Marriage Colours", colors: "ஆரஞ்சு, சிவப்பு, வெள்ளை, மர நிறம்", places: [
+    [0, "முற்றத்தின் நுழைவு", "சிற்ப வேலை செய்த வளைவு, சாமந்தி மாலை, வாழை மரம், Welcome board", "real-01"],
+    [3, "முற்றம்", "பூ டிசைன் கம்பளம், ஓரத்தில் சாமந்தி, குத்துவிளக்கு வரிசை", "real-07"],
+    [6, "மண்டபத்தின் முன் வாசல்", "4 மரத் தூண் பந்தல், சிவப்பு-வெள்ளை மாலை, பிள்ளையார் சிலை", "real-03"],
+    [9, "கண்ணாடி சுவர் பக்கம்", "உயரமான Welcome board, குத்துவிளக்கு, வாழை", "real-11"],
+    [13, "புல்தரை", "மர ஊஞ்சல், சிவப்பு-வெள்ளை மாலை", "real-12"],
+    [19, "மேடை", "ஆரஞ்சு பின்னணி, நடுவில் கோபுர வடிவம், யானை தூண்கள், தொங்கும் பூச்சரம்", null],
+    [29, "மண்டபத்தின் உள்ளே", "கிரிஸ்டல் மாதிரி கூரை, இரண்டு பக்கமும் TV திரை", null],
+  ] },
+];
+const analysisList = document.getElementById("analysisList");
+ANALYSIS.forEach((v) => {
+  const box = document.createElement("article");
+  box.className = "an-video";
+  box.innerHTML = `<h3>${v.title}</h3>
+    <p class="by">நிறங்கள்: ${v.colors}<br>வீடியோ: ${v.by} · <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></p>
+    <div class="an-grid"><div class="an-player">${iframe(v.id, v.title)}</div><ol class="an-places"></ol></div>`;
+  const list = box.querySelector(".an-places");
+  v.places.forEach(([start, place, used, photo]) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<button type="button" class="an-place">${photo ? `<img src="${thumb(`original/${photo}`)}" alt="" loading="lazy">` : `<span class="an-noimg" aria-hidden="true">▶</span>`}
+      <span><strong>${place}</strong> <em>${mmss(start)}</em><br>${used}</span></button>`;
+    li.firstElementChild.addEventListener("click", (e) => {
+      list.querySelectorAll(".an-place").forEach((b) => b.classList.toggle("on", b === e.currentTarget));
+      const frame = box.querySelector("iframe");
+      frame.src = embed(v.id, start, 1);
+      frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    list.appendChild(li);
+  });
+  analysisList.appendChild(box);
+});
+
+// These owners do not allow playing outside YouTube, so open them on YouTube instead
+const YT_ONLY = new Set(["CXMTimzzWdA", "pApE6aZ_0HM", "uoCvtKc22YI", "GNiZh9Ay66Q", "3pg8thaycJA", "M76IJKhG_h4"]);
 // Show a light preview photo first; load the YouTube player only when tapped
 const functionList = document.getElementById("functionList");
 FUNCTIONS.forEach(([area, note, vids]) => {
@@ -230,6 +267,10 @@ FUNCTIONS.forEach(([area, note, vids]) => {
     item.innerHTML = `<div class="yt"><button class="yt-play" type="button" aria-label="Play: ${title}"><img src="https://i.ytimg.com/vi/${id}/hq${pic}.jpg" alt="" loading="lazy"><span aria-hidden="true">▶</span></button></div>
       <p><strong>${title}</strong><br>${by} · <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube ↗</a></p>`;
     item.querySelector(".yt-play").addEventListener("click", () => {
+      if (YT_ONLY.has(id)) {
+        window.open(`https://www.youtube.com/watch?v=${id}&t=${start}s`, "_blank", "noopener");
+        return;
+      }
       const box = item.querySelector(".yt");
       box.innerHTML = iframe(id, title);
       box.replaceWith(box.firstElementChild);
