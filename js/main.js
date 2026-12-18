@@ -218,38 +218,80 @@ REFS.forEach((v) => {
   refList.appendChild(box);
 });
 
-// Video analysis: [start second, place, what was used, our own photo of the same place]
+// Video analysis: [start second, place, decor items, our own photo of the same place without decor]. The details below the video follow the video time.
 const ANALYSIS = [
-  { id: "02z-szKVCow", title: "வீடியோ 1: கோயில் பாணி கல்யாணம்", by: "Marriage Colours", colors: "ஆரஞ்சு, சிவப்பு, வெள்ளை, மர நிறம்", places: [
-    [0, "முற்றத்தின் நுழைவு", "சிற்ப வேலை செய்த வளைவு, சாமந்தி மாலை, வாழை மரம், Welcome board", "real-01"],
-    [3, "முற்றம்", "பூ டிசைன் கம்பளம், ஓரத்தில் சாமந்தி, குத்துவிளக்கு வரிசை", "real-07"],
-    [6, "மண்டபத்தின் முன் வாசல்", "4 மரத் தூண் பந்தல், சிவப்பு-வெள்ளை மாலை, பிள்ளையார் சிலை", "real-03"],
-    [9, "கண்ணாடி சுவர் பக்கம்", "உயரமான Welcome board, குத்துவிளக்கு, வாழை", "real-11"],
-    [13, "புல்தரை", "மர ஊஞ்சல், சிவப்பு-வெள்ளை மாலை", "real-12"],
-    [19, "மேடை", "ஆரஞ்சு பின்னணி, நடுவில் கோபுர வடிவம், யானை தூண்கள், தொங்கும் பூச்சரம்", null],
-    [29, "மண்டபத்தின் உள்ளே", "கிரிஸ்டல் மாதிரி கூரை, இரண்டு பக்கமும் TV திரை", null],
+  { id: "02z-szKVCow", title: "கோயில் பாணி கல்யாணம்", by: "Marriage Colours", colors: "ஆரஞ்சு, சிவப்பு, வெள்ளை, மர நிறம்", places: [
+    [0, "முற்றத்தின் நுழைவு", ["சிற்ப வேலை செய்த வளைவு", "சாமந்தி மாலை", "வாழை மரம்", "Welcome board"], "real-01"],
+    [2.85, "முற்றம்", ["பூ டிசைன் கம்பளம்", "ஓரத்தில் சாமந்தி", "குத்துவிளக்கு வரிசை"], "real-07"],
+    [5.6, "மண்டபத்தின் முன் வாசல்", ["4 மரத் தூண் பந்தல்", "சிவப்பு-வெள்ளை மாலை", "பிள்ளையார் சிலை"], "real-03"],
+    [9.2, "கண்ணாடி சுவர் பக்கம்", ["உயரமான Welcome board", "குத்துவிளக்கு", "வாழை"], "real-11"],
+    [12.05, "புல்தரை", ["மர ஊஞ்சல்", "சிவப்பு-வெள்ளை மாலை"], "real-12"],
+    [15.05, "மண்டபத்தின் உள்ளே, மேடை", ["ஆரஞ்சு பின்னணி", "நடுவில் கோபுர வடிவம்", "யானை தூண்கள்", "தொங்கும் பூச்சரம்"]],
   ] },
 ];
 const analysisList = document.getElementById("analysisList");
+const ytReady = new Promise((done) => {
+  window.onYouTubeIframeAPIReady = () => done(window.YT);
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(api);
+});
 ANALYSIS.forEach((v) => {
   const box = document.createElement("article");
   box.className = "an-video";
-  box.innerHTML = `<h3>${v.title}</h3>
-    <p class="by">நிறங்கள்: ${v.colors}<br>வீடியோ: ${v.by} · <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></p>
-    <div class="an-grid"><div class="an-player">${iframe(v.id, v.title)}</div><ol class="an-places"></ol></div>`;
-  const list = box.querySelector(".an-places");
-  v.places.forEach(([start, place, used, photo]) => {
-    const li = document.createElement("li");
-    li.innerHTML = `<button type="button" class="an-place">${photo ? `<img src="${thumb(`original/${photo}`)}" alt="" loading="lazy">` : `<span class="an-noimg" aria-hidden="true">▶</span>`}
-      <span><strong>${place}</strong> <em>${mmss(start)}</em><br>${used}</span></button>`;
-    li.firstElementChild.addEventListener("click", (e) => {
-      list.querySelectorAll(".an-place").forEach((b) => b.classList.toggle("on", b === e.currentTarget));
-      const frame = box.querySelector("iframe");
-      frame.src = embed(v.id, start, 1);
+  box.innerHTML = `${iframe(v.id, v.title)}
+    <button type="button" class="an-toggle" hidden></button>
+    <div class="an-bar"></div>
+    <div class="an-now"><figure><img alt=""><figcaption>அலங்காரம் இல்லாமல், உண்மையான இடம்</figcaption></figure><h3></h3><ul></ul></div>
+    <p class="by">${v.title}. நிறங்கள்: ${v.colors}. வீடியோ: ${v.by}, <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></p>`;
+  const frame = box.querySelector("iframe");
+  frame.loading = "eager";
+  frame.src = `${embed(v.id)}&enablejsapi=1&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+  const bar = box.querySelector(".an-bar");
+  let current = -1, player = null;
+  const show = (n) => {
+    if (n === current) return;
+    current = n;
+    [...bar.children].forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+    box.querySelector(".an-now h3").textContent = v.places[n][1];
+    box.querySelector(".an-now ul").innerHTML = v.places[n][2].map((x) => `<li>${x}</li>`).join("");
+    const photo = v.places[n][3];
+    box.querySelector(".an-now figure").hidden = !photo;
+    if (photo) {
+      const img = box.querySelector(".an-now img");
+      img.src = `images/original/${photo}.jpg`;
+      img.alt = v.places[n][1];
+    }
+  };
+  v.places.forEach(([start, place], i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = place;
+    b.addEventListener("click", () => {
+      show(i);
+      if (player) { player.seekTo(start, true); player.playVideo(); }
+      else frame.src = embed(v.id, Math.ceil(start), 1); // YouTube control script blocked: reload at that second
       frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
-    list.appendChild(li);
+    bar.appendChild(b);
   });
+  show(0);
+  const toggle = box.querySelector(".an-toggle");
+  const label = (playing) => { toggle.innerHTML = playing ? '<span aria-hidden="true">❚❚</span> நிறுத்து' : '<span aria-hidden="true">▶</span> ஓட விடு'; };
+  label(false);
+  ytReady.then((YT) => new YT.Player(frame, { events: { onStateChange: (e) => label(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING), onReady: (e) => {
+    player = e.target;
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      const on = [YT.PlayerState.PLAYING, YT.PlayerState.BUFFERING].includes(player.getPlayerState());
+      if (on) player.pauseVideo(); else player.playVideo();
+    });
+    setInterval(() => {
+      if (player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+      const t = player.getCurrentTime() + 0.05;
+      show(v.places.reduce((n, p, i) => (t >= p[0] ? i : n), 0));
+    }, 300);
+  } } }));
   analysisList.appendChild(box);
 });
 
