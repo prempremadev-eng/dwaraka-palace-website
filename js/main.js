@@ -139,7 +139,62 @@ function show(i) {
   lbCap.textContent = `${title} · ${sub}`;
 }
 function openLightbox(i) { show(i); lb.hidden = false; document.body.style.overflow = "hidden"; }
-function closeLightbox() { lb.hidden = true; document.body.style.overflow = ""; }
+function closeLightbox() { lb.hidden = true; document.body.style.overflow = ""; PHOTOS = SETS[currentSet]; }
+
+// Design references: YouTube video on top, the designs picked from it below
+const REFS = [
+  { id: "TcmGKNrsza0", title: "50+ Stage Decoration Ideas", by: "PRB Collection", dir: "stage",
+    t: [20, 70, 120, 180, 212, 248, 286, 322, 358] },
+  { id: "sENcTzSUMnU", title: "Wedding Mandapam Decoration Ideas", by: "Elite Studio Wall", dir: "mandapam",
+    t: [8, 26, 44, 62, 80, 98] },
+  { id: "GisguyiJARk", title: "Wedding Entry Gate Decoration Design", by: "Collection World", dir: "entrance",
+    t: [58] },
+];
+const VENUE_VIDS = [
+  ["3pg8thaycJA", "Traditional wedding décor – Dwaraka Seashore Palace"],
+  ["3cyFeFa8rQk", "Marriage in Dwaraka Palace"],
+  ["EL3Gjc9NjxY", "Varmala & wedding décor – Seashore Palace"],
+  ["Ps5JYEJcU4E", "Temple-style wedding stage décor"],
+  ["M76IJKhG_h4", "Indoor engagement décor – Grand Palace"],
+  ["JBFyAOYwZ7A", "Celebrity wedding reception at Dwaraka Palace"],
+];
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const embed = (id, start = 0, auto = 0) =>
+  `https://www.youtube-nocookie.com/embed/${id}?rel=0&start=${start}&autoplay=${auto}`;
+const iframe = (id, title) =>
+  `<div class="yt"><iframe src="${embed(id)}" title="${title}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+
+const refList = document.getElementById("refList");
+REFS.forEach((v) => {
+  const photos = v.t.map((s, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    return [`ref/${v.dir}/${n}`, `${v.title} · ${mmss(s)}`, `Video by ${v.by}`];
+  });
+  const box = document.createElement("article");
+  box.className = "ref-video";
+  box.innerHTML = `<h3>${v.title}</h3>
+    <p class="by">Video by ${v.by} · <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
+    ${iframe(v.id, v.title)}<div class="ref-grid"></div>`;
+  const frame = box.querySelector("iframe");
+  const g = box.querySelector(".ref-grid");
+  photos.forEach(([file, title], i) => {
+    const card = document.createElement("div");
+    card.className = "ref-card";
+    card.innerHTML = `<button class="tile" type="button"><img src="${thumb(file)}" alt="${title}" loading="lazy">
+      <span class="cap"><span class="num">${String(i + 1).padStart(2, "0")}</span><small>${mmss(v.t[i])}</small></span></button>
+      <button class="play-at" type="button">▶ Play here (${mmss(v.t[i])})</button>`;
+    card.querySelector(".tile").addEventListener("click", () => { PHOTOS = photos; openLightbox(i); });
+    card.querySelector(".play-at").addEventListener("click", () => {
+      frame.src = embed(v.id, v.t[i], 1);
+      frame.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    g.appendChild(card);
+  });
+  refList.appendChild(box);
+});
+document.getElementById("venueVids").innerHTML = VENUE_VIDS
+  .map(([id, t]) => `<div>${iframe(id, t)}<p>${t} · <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube ↗</a></p></div>`)
+  .join("");
 lb.querySelector(".lb-close").addEventListener("click", closeLightbox);
 lb.querySelector(".lb-prev").addEventListener("click", () => show(current - 1));
 lb.querySelector(".lb-next").addEventListener("click", () => show(current + 1));
