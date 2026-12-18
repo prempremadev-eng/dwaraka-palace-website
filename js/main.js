@@ -150,13 +150,38 @@ const REFS = [
   { id: "GisguyiJARk", title: "Wedding Entry Gate Decoration Design", by: "Collection World", dir: "entrance",
     t: [58] },
 ];
-const VENUE_VIDS = [
-  ["3pg8thaycJA", "Traditional wedding décor – Dwaraka Seashore Palace"],
-  ["3cyFeFa8rQk", "Marriage in Dwaraka Palace"],
-  ["EL3Gjc9NjxY", "Varmala & wedding décor – Seashore Palace"],
-  ["Ps5JYEJcU4E", "Temple-style wedding stage décor"],
-  ["M76IJKhG_h4", "Indoor engagement décor – Grand Palace"],
-  ["JBFyAOYwZ7A", "Celebrity wedding reception at Dwaraka Palace"],
+// Functions held at the venue: [YouTube id, title, creator, preview frame (1-3 = 25/50/75% into the video), start second]
+const FUNCTIONS = [
+  ["Front view & entrance", "Arches and décor on the driveway and at the hall entrance", [
+    ["p7QwTJTLG1I", "Pink drape arches on the driveway", "Marriage Colours", 3, 43],
+    ["CXMTimzzWdA", "Floral pavilion on the driveway", "Marriage Colours", 3, 49],
+    ["02z-szKVCow", "Traditional pillar arch at the glass entrance", "Marriage Colours", 1, 7],
+    ["Ps5JYEJcU4E", "Marigold pavilion outside the hall", "Marriage Colours", 1, 10],
+    ["xLVaEVLB6gI", "Garland arch at the hall entrance", "Mh13LIVEYT", 2, 107],
+    ["9Xb9efVGoLk", "Grand Palace entrance with banana plants", "Marriage Colours", 1, 6],
+    ["3cyFeFa8rQk", "Night entrance with flower strings", "RK Talkies", 1, 0],
+  ]],
+  ["Beach side & lawn", "Outdoor décor on the lawn and facing the sea", [
+    ["-1KKqTuljlg", "Yellow haldi stage facing the sea", "Marriage Colours", 2, 19],
+    ["xLVaEVLB6gI", "Flower ring photo spot by the beach", "Mh13LIVEYT", 1, 52],
+    ["EL3Gjc9NjxY", "Round draped varmala canopy", "Marriage Colours", 1, 19],
+    ["uq7Sly-5s5Y", "Flower swing on the lawn", "Marriage Colours", 1, 15],
+    ["pApE6aZ_0HM", "White floral swing on the lawn", "Marriage Colours", 3, 37],
+    ["DqVHTB6hITQ", "Sea view from the venue", "Dwaraka Palace", 3, 27],
+  ]],
+  ["Inside the hall", "Wedding and reception stages", [
+    ["kcnBvlxzoU4", "Lotus reception stage", "Marriage Colours", 2, 28],
+    ["uoCvtKc22YI", "Green tree mandap with red florals", "Marriage Colours", 1, 21],
+    ["GNiZh9Ay66Q", "Purple-lit floral mandap", "Marriage Colours", 3, 58],
+    ["qqPNTwSlhus", "White and silver traditional mandap", "Marriage Colours", 3, 168],
+    ["ocAovI3hP9Y", "Marigold and green stage", "Marriage Colours", 3, 27],
+    ["_Zt9bvkgCfc", "Red and gold tree backdrop", "Marriage Colours", 1, 12],
+    ["QcklO8kprBE", "Hanging flower ceiling mandap", "Marriage Colours", 2, 36],
+    ["3pg8thaycJA", "Grand Palace: red and white mandap", "Marriage Colours", 3, 47],
+    ["roAdg0pXYwk", "Grand Palace: purple reception stage", "Marriage Colours", 2, 31],
+    ["M76IJKhG_h4", "Grand Palace: engagement stage", "Marriage Colours", 3, 0],
+    ["JBFyAOYwZ7A", "Nizhalgal Ravi's son's reception", "Visco Corner", 2, 0],
+  ]],
 ];
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const embed = (id, start = 0, auto = 0) =>
@@ -192,9 +217,28 @@ REFS.forEach((v) => {
   });
   refList.appendChild(box);
 });
-document.getElementById("venueVids").innerHTML = VENUE_VIDS
-  .map(([id, t]) => `<div>${iframe(id, t)}<p>${t} · <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube ↗</a></p></div>`)
-  .join("");
+
+// Show a light preview photo first; load the YouTube player only when tapped
+const functionList = document.getElementById("functionList");
+FUNCTIONS.forEach(([area, note, vids]) => {
+  const group = document.createElement("div");
+  group.className = "fn-group";
+  group.innerHTML = `<h3>${area}</h3><p class="refs-note">${note}</p><div class="venue-vids"></div>`;
+  const list = group.querySelector(".venue-vids");
+  vids.forEach(([id, title, by, pic, start]) => {
+    const item = document.createElement("div");
+    item.innerHTML = `<div class="yt"><button class="yt-play" type="button" aria-label="Play: ${title}"><img src="https://i.ytimg.com/vi/${id}/hq${pic}.jpg" alt="" loading="lazy"><span aria-hidden="true">▶</span></button></div>
+      <p><strong>${title}</strong><br>${by} · <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube ↗</a></p>`;
+    item.querySelector(".yt-play").addEventListener("click", () => {
+      const box = item.querySelector(".yt");
+      box.innerHTML = iframe(id, title);
+      box.replaceWith(box.firstElementChild);
+      item.querySelector("iframe").src = embed(id, start, 1);
+    });
+    list.appendChild(item);
+  });
+  functionList.appendChild(group);
+});
 lb.querySelector(".lb-close").addEventListener("click", closeLightbox);
 lb.querySelector(".lb-prev").addEventListener("click", () => show(current - 1));
 lb.querySelector(".lb-next").addEventListener("click", () => show(current + 1));

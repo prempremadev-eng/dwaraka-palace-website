@@ -33,12 +33,14 @@
   <nav class="links">
     <a href="#walkthrough">Walkthrough</a>
     <a href="#gallery">Venue Tour</a>
+    <a href="#functions">Functions</a>
     <a href="#references">References</a>
   </nav>
 </header>
 
 <section class="hero">
   <video class="hero-video" autoplay muted loop playsinline poster="images/poster.jpg">
+    <source src="video/hero-loop-1080p.mp4" type="video/mp4" media="(min-width: 821px)">
     <source src="video/hero-loop.mp4" type="video/mp4">
   </video>
   <div class="hero-shade"></div>
@@ -69,6 +71,7 @@
     <h2>Take the tour</h2>
     <div class="video-frame">
       <video controls preload="metadata" poster="images/poster.jpg">
+        <source src="video/dwaraka-palace-walkthrough-1080p.mp4" type="video/mp4" media="(min-width: 821px)">
         <source src="video/dwaraka-palace-walkthrough-720p.mp4" type="video/mp4">
         Your browser does not support HTML5 video.
       </video>
@@ -93,6 +96,21 @@
   </div>
 </section>
 
+<section class="functions" id="functions">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Functions held at Dwaraka Palace</h2>
+      <p class="refs-note">Décor from weddings that already took place here, grouped by area. Tap a photo to play the video from around that moment. All videos belong to their creators.</p>
+    </div>
+    <div id="functionList"></div>
+    <div class="fn-group">
+      <h3>On Instagram</h3>
+      <p class="refs-note">Latest posts and reels from <a href="https://www.instagram.com/dwaraka_palace/" target="_blank" rel="noopener">@dwaraka_palace ↗</a></p>
+      <iframe class="insta" src="https://www.instagram.com/dwaraka_palace/embed/" title="Dwaraka Palace on Instagram" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
 <section class="refs" id="references">
   <div class="wrap">
     <div class="reveal">
@@ -100,9 +118,6 @@
       <p class="refs-note">Each video is shown with the designs we picked from it. Tap <b>▶ Play here</b> to jump the video to that exact moment. All photos and videos belong to their creators. They are shown here only as decoration references.</p>
     </div>
     <div id="refList"></div>
-
-    <h3 class="refs-sub">Real functions at Dwaraka Palace</h3>
-    <div class="venue-vids" id="venueVids"></div>
   </div>
 </section>
 
