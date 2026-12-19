@@ -187,3 +187,14 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.2rem; }
   .an-bar { grid-template-columns: 1fr 1fr; }
   .an-now { min-height: 440px; padding-top: 1.2rem; }
 }
+
+/* venue views */
+.views { background: #fff; color: #3a2530; scroll-margin-top: 24px; }
+.views h2 { font-family: Catamaran, "Noto Sans Tamil", sans-serif; font-weight: 800; line-height: 1.35; color: #8a1538; font-size: clamp(1.9rem, 4vw, 2.8rem); margin-bottom: .6rem; }
+.vw { margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; }
+.vw a { color: inherit; text-decoration: none; }
+.vw img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.vw b { display: block; margin-top: .6rem; font-size: 1.2rem; color: #8a1538; }
+.vw a:hover b { text-decoration: underline; }
+.vw a:focus-visible { outline: 3px solid #d9899f; outline-offset: 4px; }
+@media (max-width: 640px) { .vw { grid-template-columns: 1fr; } }
