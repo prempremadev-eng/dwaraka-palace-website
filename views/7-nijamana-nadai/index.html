@@ -1,0 +1,21 @@
+<!doctype html><html lang="ta"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>நிஜமான மண்டபம்: ரோடு முதல் பீச் வரை</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#f4f1f3;color:#3a2530;font:18px/1.6 "Noto Sans Tamil","Lohit Tamil",sans-serif}main{width:min(1280px,94%);margin:auto;padding:20px 0 40px}h1{font-size:28px;line-height:1.4;color:#8a1538}p{margin:4px 0 14px;max-width:760px}video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#222}.b{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}button{min-height:54px;font:inherit;font-weight:700;color:#3a2530;background:#fff;border:1px solid #cdbac3;border-radius:8px;cursor:pointer}button:hover{border-color:#8a1538}button:focus-visible{outline:3px solid #d9899f;outline-offset:2px}@media(max-width:600px){.b{grid-template-columns:1fr 1fr}}.back{display:inline-block;padding:6px 0;color:#8a1538;font-weight:700}</style>
+<main><a class="back" href="../../index.html#views">← வெப்சைட்</a><h1>நிஜமான மண்டபம்: ரோடு முதல் பீச் வரை</h1><p>மெயின் கேட்டிலிருந்து நடந்து, பார்க்கிங் வழியாக மண்டபம், பீச் வரை. அலங்காரம் இல்லாமல். இது கேமராவில் எடுத்த வீடியோ அல்ல; நம்ம போட்டோக்களை வைத்து உருவாக்கிய மாதிரி வீடியோ. சில இடங்கள் வரைந்தவை. ரோடு, கேட் படங்கள்: Google Street View, © 2026 Google.</p>
+<video id="v" poster="poster.jpg" controls autoplay muted playsinline></video>
+<div class="b"><button data-t="0">மெயின் ரோடு</button><button data-t="7.6">கேட்</button><button data-t="17">கட்டிடம்</button><button data-t="29">பார்க்கிங் வழி</button><button data-t="71">முழு மண்டபம்</button><button data-t="79">பீச் கார்னர்</button><button data-t="113.7">செவ்வக மேடையிலிருந்து</button><button data-t="129.5">மண்டப கதவிலிருந்து</button></div></main>
+<script>
+const v=document.getElementById('v');let whole;
+// phones get the smaller file
+const file=matchMedia('(max-width: 820px)').matches?'nuzhaivu-720p.mp4':'nuzhaivu.mp4';v.src=file;
+// some simple servers cannot jump inside a video: then load the whole file first
+async function go(t){
+  if(v.readyState<1)await new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true}));
+  if(t&&!(v.seekable.length&&v.seekable.end(0)>=t)){
+    whole??=fetch(file).then(r=>r.blob()).then(URL.createObjectURL);
+    const u=await whole;
+    if(v.src!==u){v.src=u;await new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true}))}
+  }
+  v.currentTime=t;v.play();
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.t));
+</script></html>
