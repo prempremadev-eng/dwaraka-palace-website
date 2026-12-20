@@ -218,17 +218,7 @@ REFS.forEach((v) => {
   refList.appendChild(box);
 });
 
-// Video analysis: [start second, place, decor items, our own photo of the same place without decor]. The details below the video follow the video time.
-const ANALYSIS = [
-  { id: "02z-szKVCow", title: "கோயில் பாணி கல்யாணம்", by: "Marriage Colours", colors: "ஆரஞ்சு, சிவப்பு, வெள்ளை, மர நிறம்", places: [
-    [0, "முற்றத்தின் நுழைவு", ["சிற்ப வேலை செய்த வளைவு", "சாமந்தி மாலை", "வாழை மரம்", "Welcome board"], "real-01"],
-    [2.85, "முற்றம்", ["பூ டிசைன் கம்பளம்", "ஓரத்தில் சாமந்தி", "குத்துவிளக்கு வரிசை"], "real-07"],
-    [5.6, "மண்டபத்தின் முன் வாசல்", ["4 மரத் தூண் பந்தல்", "சிவப்பு-வெள்ளை மாலை", "பிள்ளையார் சிலை"], "real-03"],
-    [9.2, "கண்ணாடி சுவர் பக்கம்", ["உயரமான Welcome board", "குத்துவிளக்கு", "வாழை"], "real-11"],
-    [12.05, "புல்தரை", ["மர ஊஞ்சல்", "சிவப்பு-வெள்ளை மாலை"], "real-12"],
-    [15.05, "மண்டபத்தின் உள்ளே, மேடை", ["ஆரஞ்சு பின்னணி", "நடுவில் கோபுர வடிவம்", "யானை தூண்கள்", "தொங்கும் பூச்சரம்"]],
-  ] },
-];
+// Video analysis: one player, one video at a time. The data (ANALYSIS) is in js/analysis-data.js. The details beside the video follow the video time.
 const analysisList = document.getElementById("analysisList");
 const ytReady = new Promise((done) => {
   window.onYouTubeIframeAPIReady = () => done(window.YT);
@@ -236,19 +226,23 @@ const ytReady = new Promise((done) => {
   api.src = "https://www.youtube.com/iframe_api";
   document.head.appendChild(api);
 });
-ANALYSIS.forEach((v) => {
+let analysisTimer;
+function showAnalysis(v) {
+  clearInterval(analysisTimer);
   const box = document.createElement("article");
   box.className = "an-video";
+  analysisList.replaceChildren(box);
   box.innerHTML = `${iframe(v.id, v.title)}
     <button type="button" class="an-toggle" hidden></button>
     <div class="an-bar"></div>
     <div class="an-now"><figure><img alt=""><figcaption>அலங்காரம் இல்லாமல், உண்மையான இடம்</figcaption></figure><h3></h3><ul></ul></div>
+    <p class="an-blocked" hidden>இந்த வீடியோ YouTube-இல் மட்டும் ஓடும். இடத்தின் பெயரை அழுத்தினால் அங்கே திறக்கும்.</p>
     <p class="by">${v.title}. நிறங்கள்: ${v.colors}. வீடியோ: ${v.by}, <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube ↗</a></p>`;
   const frame = box.querySelector("iframe");
   frame.loading = "eager";
   frame.src = `${embed(v.id)}&enablejsapi=1&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
   const bar = box.querySelector(".an-bar");
-  let current = -1, player = null;
+  let current = -1, player = null, blocked = false;
   const show = (n) => {
     if (n === current) return;
     current = n;
@@ -269,6 +263,7 @@ ANALYSIS.forEach((v) => {
     b.textContent = place;
     b.addEventListener("click", () => {
       show(i);
+      if (blocked) { window.open(`https://www.youtube.com/watch?v=${v.id}&t=${Math.ceil(start)}s`, "_blank", "noopener"); return; }
       if (player) { player.seekTo(start, true); player.playVideo(); }
       else frame.src = embed(v.id, Math.ceil(start), 1); // YouTube control script blocked: reload at that second
       frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -279,21 +274,36 @@ ANALYSIS.forEach((v) => {
   const toggle = box.querySelector(".an-toggle");
   const label = (playing) => { toggle.innerHTML = playing ? '<span aria-hidden="true">❚❚</span> நிறுத்து' : '<span aria-hidden="true">▶</span> ஓட விடு'; };
   label(false);
-  ytReady.then((YT) => new YT.Player(frame, { events: { onStateChange: (e) => label(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING), onReady: (e) => {
+  ytReady.then((YT) => box.isConnected && new YT.Player(frame, { events: { onError: () => {
+    blocked = true; // the owner allows this video only on YouTube: the place buttons open it there
+    toggle.hidden = true;
+    box.querySelector(".an-blocked").hidden = false;
+  }, onStateChange: (e) => label(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING), onReady: (e) => {
     player = e.target;
-    toggle.hidden = false;
+    toggle.hidden = blocked;
     toggle.addEventListener("click", () => {
       const on = [YT.PlayerState.PLAYING, YT.PlayerState.BUFFERING].includes(player.getPlayerState());
       if (on) player.pauseVideo(); else player.playVideo();
     });
-    setInterval(() => {
+    clearInterval(analysisTimer);
+    if (!box.isConnected) return;
+    analysisTimer = setInterval(() => {
       if (player.getPlayerState() !== YT.PlayerState.PLAYING) return;
       const t = player.getCurrentTime() + 0.05;
       show(v.places.reduce((n, p, i) => (t >= p[0] ? i : n), 0));
     }, 300);
   } } }));
-  analysisList.appendChild(box);
-});
+}
+const analysisPick = document.getElementById("analysisPick");
+ANALYSIS.forEach((v, i) => analysisPick.add(new Option(`${i + 1}. ${v.title}`, i)));
+const pickAnalysis = (i) => {
+  analysisPick.value = (i + ANALYSIS.length) % ANALYSIS.length;
+  showAnalysis(ANALYSIS[analysisPick.value]);
+};
+analysisPick.addEventListener("change", () => pickAnalysis(+analysisPick.value));
+document.getElementById("analysisPrev").addEventListener("click", () => pickAnalysis(+analysisPick.value - 1));
+document.getElementById("analysisNext").addEventListener("click", () => pickAnalysis(+analysisPick.value + 1));
+pickAnalysis(0);
 
 // These owners do not allow playing outside YouTube, so open them on YouTube instead
 const YT_ONLY = new Set(["CXMTimzzWdA", "pApE6aZ_0HM", "uoCvtKc22YI", "GNiZh9Ay66Q", "3pg8thaycJA", "M76IJKhG_h4"]);
