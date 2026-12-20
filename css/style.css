@@ -111,6 +111,7 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.2rem; }
   .tile img { transition: none; }
 }
 
+@media (max-width: 1500px) { .links { gap: 1.35rem; } }
 @media (max-width: 1280px) {
   .menu-btn { display: block; }
   .links { position: absolute; top: 100%; right: 4%; flex-direction: column; gap: 1rem; padding: 1.2rem 1.6rem; background: rgba(10,15,36,.97); border: 1px solid rgba(217,180,107,.3); border-radius: var(--radius); display: none; }
