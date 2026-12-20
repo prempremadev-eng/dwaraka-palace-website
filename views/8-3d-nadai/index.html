@@ -1,0 +1,23 @@
+<!doctype html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dwaraka Palace: 3D-யில் நடந்து பாருங்க</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#b4c9da;color:#fff;font:600 16px/1.4 "Noto Sans Tamil",Catamaran,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#kaatchi canvas{display:block;touch-action:none;cursor:grab}#kaatchi canvas:active{cursor:grabbing}
+button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+#idam{position:fixed;z-index:2;top:calc(10px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:6px;justify-content:center;padding:0 8px}
+#idam button{background:rgba(38,22,30,.72);padding:9px 14px;border-radius:10px;min-height:44px}#idam button[aria-pressed=true]{background:#8a1538}
+.pad{position:fixed;z-index:2;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:12px}.pad.l{left:18px}.pad.r{right:18px;flex-direction:column}
+.pad button{width:76px;height:76px;border-radius:50%;background:rgba(38,22,30,.62);display:grid;place-items:center}.pad button svg{width:34px;height:34px;fill:#fff;pointer-events:none}.pad button.on{background:#8a1538}.pad .k{width:60px;height:60px;justify-self:center;align-self:center}
+#sol{position:fixed;z-index:2;left:50%;bottom:calc(128px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;background:rgba(38,22,30,.78);padding:9px 16px;border-radius:10px;transition:opacity .5s;pointer-events:none}.thodangiyachu #sol{opacity:0}
+#thirai,#load{position:fixed;inset:0;z-index:3;background:#241820;pointer-events:none;opacity:0;transition:opacity .2s}#thirai.on{opacity:1}#load{z-index:4;opacity:1;display:grid;place-items:center;font-size:20px;transition:opacity .6s}.ready #load{opacity:0}
+@media(max-height:480px){.pad button{width:62px;height:62px}.pad .k{width:50px;height:50px}#sol{bottom:26px;max-width:46vw}}
+@media(max-width:700px) and (orientation:portrait){#sol{bottom:calc(212px + env(safe-area-inset-bottom))}}
+@media(max-width:400px){#idam button{padding:9px 9px;font-size:15px}}
+</style></head><body>
+<div id="kaatchi"></div>
+<nav id="idam" aria-label="இடம்"><button data-p="gate">கேட்</button><button data-p="parking">பார்க்கிங்</button><button data-p="hall">மண்டபம்</button><button data-p="beach">பீச் பக்கம்</button></nav>
+<div class="pad l"><button data-k="l" aria-label="இடது பக்கம் திரும்பு"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button><button data-k="r" aria-label="வலது பக்கம் திரும்பு"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button></div>
+<div class="pad r"><button data-k="f" aria-label="முன்னாடி நட"><svg viewBox="0 0 24 24"><path d="m12 5 8 11H4z"/></svg></button><button class="k" data-k="b" aria-label="பின்னாடி நட"><svg viewBox="0 0 24 24"><path d="m12 19 8-11H4z"/></svg></button></div>
+<div id="sol">▲ அழுத்திப் பிடித்தால் நடப்பார். ◀ ▶ அழுத்தினால் திரும்புவார்.</div>
+<div id="thirai"></div><div id="load" role="status">3D இடம் தயாராகுது...</div>
+<script>addEventListener('error',e=>{if(!document.body.classList.contains('ready'))document.getElementById('load').textContent='இந்த பிரவுசரில் 3D திறக்கவில்லை. Chrome-இல் திறந்து பாருங்க.';});addEventListener('unhandledrejection',()=>{});</script>
+<script type="module" src="main.js"></script></body></html>
