@@ -144,7 +144,8 @@ export function build(scene, renderer, phone) {
   /* main gate */
   for (const [a, b] of [[-119, -116], [-95.5, -92.5]]) { box(granite, a, b, -234, -231, 0, 16.6, 5); solid(a, b, -234, -231, 16); }
   const sign = (txt, sub, bg, ink) => canvas(1024, 170, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = ink; g.textAlign = 'center'; g.font = '700 92px Georgia, serif'; g.fillText(txt, w / 2, sub ? 96 : 116); if (sub) { g.font = 'italic 34px Georgia, serif'; g.fillText(sub, w / 2, 146); } });
-  const board = (tex, back) => { const m = new T.Mesh(new T.PlaneGeometry(23.4, 3.9), M({ map: tex, roughness: .6 })); m.position.set(-105.75, 14.4, back ? 231.35 : 233.65); if (back) m.rotation.y = Math.PI; scene.add(m); };
+  const sgn = tex => { const m = M({ map: tex, roughness: .6, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .02 }); m.userData = { eve: .12, night: .55 }; return m; };
+  const board = (tex, back) => { const m = new T.Mesh(new T.PlaneGeometry(23.4, 3.9), sgn(tex)); m.position.set(-105.75, 14.4, back ? 231.35 : 233.65); if (back) m.rotation.y = Math.PI; scene.add(m); };
   box(white, -117.4, -94, -233.5, -231.5, 12.4, 16.4); board(sign('DWARAKA PALACE', 'Seaside celebrations & memories', '#f4f3ef', '#27569a')); board(sign('THANK YOU', '', '#5a3a30', '#f5ead9'), true);
   for (const [a, b] of [[-420, -119], [-92.5, 420]]) { box(oldWhite, a, b, -233.2, -232, 0, 6.6, 9); box(red, a, b, -233.5, -231.7, 6.6, 7.1, 9); solid(a, b, -233.5, -231.7, 7); }
 
@@ -214,7 +215,7 @@ export function build(scene, renderer, phone) {
   solid(16.7, 17.5, HY0, 0, 11); solid(16.7, 17.5, 9.1, HY1, 11); solid(17, 21.8, -.2, 0, 8); solid(17, 21.8, 9.1, 9.3, 8); solid(99, 100.6, HY0, HY1, 20); solid(17, 100, 37.6, 38.5, 11); solid(17, 41.6, HY0, -50, 13); solid(75.4, 100, HY0, -50, 13); solid(41.5, 75.5, HY0, -66.5, 13); solid(41.5, 75.5, HY0, -45.5, 3); solid(52.4, 64.6, -46, -43.8, 2.4);
   for (const y of [-28, -6, 16]) solid(23, 24.6, y - .8, y + .8, 13); for (const [a, b] of [[31.8, 53.7], [63.3, 85.2]]) { solid(a, b, -35, -1.6, 3.8); solid(a, b, 10.6, 30, 3.8); }
   // the real wall panels, straightened from our own photo (34.8 x 6.8 feet per repeat)
-  const pt = photo('panel.jpg'), panel = M({ map: pt, color: '#fff3da', emissive: '#ffe9c4', emissiveMap: pt, emissiveIntensity: .55, roughness: .75 });
+  const pt = photo('panel.jpg'), panel = M({ map: pt, color: '#fff3da', emissive: '#ffe9c4', emissiveMap: pt, emissiveIntensity: .55, roughness: .75 }); panel.userData = { eve: .5, night: .34 };
   const face = (w, x, y, turn) => { const g = new T.PlaneGeometry(w, 6.9), u = g.attributes.uv; for (let k = 0; k < 4; k++) u.setX(k, u.getX(k) * w / 34.8); g.rotateY(turn); g.translate(x, 16.75, -y); add(panel, g); };
   face(HY1 - HY0 + .7, HX - .35, (HY0 + HY1) / 2, -Math.PI / 2); face(HX1 - HX + .7, (HX + HX1) / 2, HY1 + .35, Math.PI); face(HX1 - HX + .7, (HX + HX1) / 2, HY0 - .35, 0);
   const fascia = M({ color: '#a79b78', emissive: '#a79b78', emissiveIntensity: .2, roughness: .6, map: plaster }); box(fascia, HX - .35, HX, HY0 - .35, HY1 + .35, 10.95, 13.3); box(fascia, HX - .35, HX1, HY1, HY1 + .35, 10.95, 13.3); box(fascia, HX - .35, HX1, HY0 - .35, HY0, 10.95, 13.3);
@@ -296,26 +297,28 @@ export function build(scene, renderer, phone) {
 
   /* sea */
   const sea = new T.Mesh(new T.PlaneGeometry(5000, 2600, 1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({
-    uniforms: { t: { value: 0 } }, transparent: true, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `uniform float t;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    uniforms: { dim: { value: new T.Color(1, 1, 1) }, t: { value: 0 } }, transparent: true, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader: `uniform vec3 dim;uniform float t;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
     void main(){float d=-w.z-222.;vec2 p=w.xz;float q=n(p*vec2(.035,.11)+vec2(t*.12,t*.5))+.5*n(p*vec2(.12,.3)-vec2(t*.2,-t*.7));float far=clamp(d/900.,0.,1.);
     vec3 c=mix(vec3(.12,.33,.36),vec3(.05,.17,.30),sqrt(far));c+=(q-.75)*.09*(1.-far*.7);float l=0.;for(int i=0;i<3;i++){float y=mod(t*5.+float(i)*26.,78.);float e=d-(70.-y)-6.*n(vec2(w.x*.03+float(i)*7.,t*.1));l+=smoothstep(3.6,0.,abs(e))*smoothstep(0.,14.,y)*(.45+.55*n(p*.35+t*.4));}
     c=mix(c,vec3(.93,.95,.95),clamp(l,0.,1.)*.9);c=mix(c,vec3(.60,.72,.82),smoothstep(.5,1.,far)*.55);float a=smoothstep(-2.,10.,d+5.*n(vec2(w.x*.05,t*.25)));gl_FragColor=vec4(c,a);
+    gl_FragColor.rgb*=dim;
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }` })); sea.position.set(0, 0, -218 - 1300); scene.add(sea);
 
-  return { tick: t => { sea.material.uniforms.t.value = t; } };
+  return { sea, tick: t => { sea.material.uniforms.t.value = t; } };
 }
 const rail = new T.MeshStandardMaterial({ color: '#b9cfcd', transparent: true, opacity: .3, roughness: .1, depthWrite: false });
 
 export function sky() {
   return new T.Mesh(new T.SphereGeometry(3600, 40, 20), new T.ShaderMaterial({
+    uniforms: { lo: { value: new T.Color() }, hi: { value: new T.Color() }, ca: { value: new T.Color() }, cb: { value: new T.Color() }, sc: { value: new T.Color() }, sd: { value: new T.Vector3(0, 1, 0) }, wide: { value: .1 }, star: { value: 0 } },
     side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    fragmentShader: `uniform vec3 lo,hi,ca,cb,sc,sd;uniform float wide,star;varying vec3 d;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
     float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.07+3.1;a*=.5;}return s;}
-    void main(){vec3 v=normalize(d);float e=max(v.y,0.);vec3 c=mix(vec3(.47,.67,.88),vec3(.07,.23,.60),pow(e,.5));vec2 p=v.xz/(e+.16);float k=fb(p*1.15+4.);float m=smoothstep(.56,.80,k)*smoothstep(.02,.16,e)*(1.-.75*smoothstep(.45,.9,e));
-    float s=fb(p*1.15+4.+vec2(.10,-.02));c=mix(c,mix(vec3(.70,.75,.82),vec3(1.05,1.03,1.),clamp(.55+(k-s)*3.2,0.,1.)),m*.85);float u=max(dot(v,normalize(vec3(.62,.78,-.12))),0.);c+=vec3(1.,.93,.8)*(pow(u,900.)*6.+pow(u,14.)*.10);gl_FragColor=vec4(c,1.);
+    void main(){vec3 v=normalize(d);float e=max(v.y,0.);vec3 c=mix(lo,hi,pow(e,.5));vec2 p=v.xz/(e+.16);float k=fb(p*1.15+4.);float m=smoothstep(.56,.80,k)*smoothstep(.02,.16,e)*(1.-.75*smoothstep(.45,.9,e));
+    float s=fb(p*1.15+4.+vec2(.10,-.02));c=mix(c,mix(ca,cb,clamp(.55+(k-s)*3.2,0.,1.)),m*.85);float u=max(dot(v,sd),0.);c+=sc*(pow(u,900.)*6.+pow(u,14.)*wide+pow(u,3.)*wide*.5);if(star>0.){vec2 q=v.xz/(e+.3)*90.;float z=h(floor(q));c+=star*step(.985,z)*smoothstep(.35,.05,length(fract(q)-.5))*smoothstep(.05,.3,e);}gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }` }));

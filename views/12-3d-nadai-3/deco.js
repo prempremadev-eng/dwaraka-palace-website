@@ -33,7 +33,19 @@ async function load(name) {
   if (name === 'hall') G.traverse(m => { if (m.material && !m.material.transparent) { m.material.envMapIntensity = .12; if (!m.material.map) m.material.color.multiply(warm); } }); G.visible = false; W.add(G); return G;
 }
 export async function room(scene) {
-  scene.add(W); for (const [x, y, z, i, d] of [[58.5, -52, 10.5, 150, 46], [58.5, -16, 11, 170, 70], [58.5, 20, 11, 170, 60]]) { const l = new T.PointLight('#fff1de', i, d, 1.6); l.position.set(x, z, -y); scene.add(l); }
+  scene.add(W);
   (await load('hall')).visible = true;
 }
-export async function dress(scene, k) { cur = k; if (k !== 'none' && !sets[k]) { sets[k] = load(k); sets[k].catch(() => delete sets[k]); } if (k !== 'none') await sets[k]; for (const n in sets) (await sets[n]).visible = n === cur; }
+export async function dress(scene, k) { cur = k; if (k !== 'none' && !sets[k]) { sets[k] = load(k); sets[k].catch(() => delete sets[k]); } if (k !== 'none') await sets[k]; for (const n in sets) (await sets[n]).visible = n === cur; shine(lv); }
+
+/* lamps: small ones on strings and plants, big ones on poles and walls */
+const spark = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.16, '#ffe6ba'); r.addColorStop(.38, 'rgba(255,175,80,.3)'); r.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); };
+export function lamps(scene) {
+  const small = [], big = [], q = (a, b) => a + (b - a) * Math.random(); for (let i = 0; i < 104; i++) for (let k = 0, n = [3, 5, 7][i % 3]; k < n; k++) small.push([7.6, -51 + .88 * i, 11.3 - .3 * k]); for (let i = 0; i < 480; i++) { const y = q(-70, 38); if (!(y > -1 && y < 10) && !(y > -43 && y < -33)) small.push([8.6 + q(-.9, .9), y, q(2, 3.3)]); }
+  for (let i = 0; i < 120; i++) small.push([-117.4 + 23.4 * i / 119, -234, 16.6 + .12 * Math.sin(i)]); big.push([-1, -86, 27.6], [118, 97, 27.6], [-190, -242.4, 26.4], [-80, -242.4, 26.4], [22, -242.4, 26.4], [-117.5, -234.6, 17.4], [-94, -234.6, 17.4], [-127.5, -234, 15.2], [-84, -234, 15.2]); for (let i = 0; i < 7; i++) big.push([-49.4, -21.6 + 12.8 * i, 14.9]);
+  const map = spark(), all = [[small, .75], [big, 5.5]].map(([L, size]) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(L.flatMap(p => [p[0], p[2], -p[1]]), 3)); const m = new T.Points(g, new T.PointsMaterial({ map, size, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false })); m.frustumCulled = false; m.renderOrder = 4; scene.add(m); return m; });
+  return on => all.forEach(m => m.visible = on);
+}
+/* lamps inside the decorations and the hall: day, evening, night */
+const GL = { bulb: [.6, 2, 4.5], 'ceiling light': [1.3, 1.5, 1.8], crystal: [.7, .75, .85], 'cove light': [1, 1.1, 1.3], 'crystal drop': [.8, 1.6, 2.6], 'stage light': [.15, .4, .8] }; let lv = 0;
+export const shine = n => { lv = n; for (const k in GL) if (mats[k]) mats[k].emissiveIntensity = GL[k][n]; }; export const decoRoot = W;

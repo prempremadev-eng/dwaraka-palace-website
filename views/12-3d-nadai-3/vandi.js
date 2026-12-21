@@ -56,8 +56,9 @@ function bike() {
 const make = { car, horse, bike }, have = {};
 /* the shadow lies flat on the ground along the sun's direction, like the person's own */
 const sh = new T.MeshBasicMaterial({ color: 0x0b0d12, transparent: true, opacity: .46, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: T.NotEqualStencilFunc, stencilZPass: T.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide }), press = new T.Matrix4().set(1, -.62 / .78, 0, 0, 0, 0, 0, .11, 0, .12 / .78, 1, 0, 0, 0, 0, 1);
+export const slant = (dx, dz, o) => { press.elements[4] = dx; press.elements[6] = dz; sh.opacity = o; };
 export function vehicle(scene, k) {
   if (have[k]) return have[k]; const v = make[k](), S = new T.Group(), parts = [], rider = []; v.k = k; v.g.traverse(o => { if (o.isMesh) { parts.push(o); if (o.material === veshti || o.material === skin) rider.push(o); } });
   v.g.updateMatrixWorld(true); parts.forEach(p => { const q = p.isInstancedMesh ? new T.InstancedMesh(p.geometry, sh, p.count) : new T.Mesh(p.geometry, sh); if (p.isInstancedMesh) q.instanceMatrix = p.instanceMatrix; q.matrixAutoUpdate = false; q.frustumCulled = false; q.renderOrder = 3; S.add(q); p.frustumCulled = false; });
-  v.at = (x, y, h) => { v.x = x; v.y = y; v.h = h; v.g.position.set(x, 0, -y); v.g.rotation.y = -h; }; v.shade = () => { v.g.updateMatrixWorld(true); parts.forEach((p, i) => { S.children[i].matrix.multiplyMatrices(press, p.matrixWorld); S.children[i].visible = p.visible; }); }; v.riding = b => rider.forEach(o => o.visible = b); v.show = b => { v.g.visible = S.visible = b; }; v.show(false); scene.add(v.g, S); return have[k] = v;
+  v.at = (x, y, h) => { v.x = x; v.y = y; v.h = h; v.g.position.set(x, 0, -y); v.g.rotation.y = -h; }; v.shade = () => { v.g.updateMatrixWorld(true); parts.forEach((p, i) => { S.children[i].matrix.multiplyMatrices(press, p.matrixWorld); S.children[i].visible = p.visible; }); }; v.riding = b => rider.forEach(o => o.visible = b); v.show = b => { v.g.visible = S.visible = b; }; v.g.userData.own = 1; v.show(false); scene.add(v.g, S); return have[k] = v;
 }

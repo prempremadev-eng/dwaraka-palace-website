@@ -1,15 +1,37 @@
 import * as T from './three.module.min.js';
-import { build, sky, solids } from './world.js';
-import { person } from './person.js';
-import { room, dress, blocks } from './deco.js';
-import { vehicle } from './vandi.js';
+import { build, sky, solids } from './world.js?v=2';
+import { person } from './person.js?v=2';
+import { room, dress, blocks, lamps, shine, decoRoot } from './deco.js?v=2';
+import { vehicle, slant } from './vandi.js?v=2';
 const $ = s => document.querySelector(s), phone = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600, q = new URLSearchParams(location.search);
 const renderer = new T.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; $('#kaatchi').appendChild(renderer.domElement);
 const scene = new T.Scene(); scene.fog = new T.Fog('#b4c9da', 320, 2300); const cam = new T.PerspectiveCamera(60, 1, .3, 5200);
-const dome = sky(), pm = new T.PMREMGenerator(renderer), es = new T.Scene(); es.add(dome); es.add(new T.Mesh(new T.CircleGeometry(3000, 24).rotateX(-Math.PI / 2).translate(0, -60, 0), new T.MeshBasicMaterial({ color: '#8f877a' }))); scene.environment = pm.fromScene(es, 0, 1, 5000).texture; scene.add(dome);
-const sun = new T.DirectionalLight('#fff0d8', 3.5); sun.position.set(.62 * 300, .78 * 300, -.12 * 300); sun.castShadow = true; const n = phone ? 2048 : 4096; sun.shadow.mapSize.set(n, n); Object.assign(sun.shadow.camera, { left: -205, right: 205, top: 170, bottom: -170, near: 10, far: 700 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = phone ? .35 : .2; sun.target.position.set(0, 0, 72); sun.position.add(sun.target.position); scene.add(sun, sun.target, new T.HemisphereLight('#cfe2ff', '#8d8069', .75));
+const dome = sky(), pm = new T.PMREMGenerator(renderer), es = new T.Scene(), under = new T.Mesh(new T.CircleGeometry(3000, 24).rotateX(-Math.PI / 2).translate(0, -60, 0), new T.MeshBasicMaterial()); scene.add(dome);
+const sun = new T.DirectionalLight('#fff', 1); sun.castShadow = true; const n = phone ? 2048 : 4096; sun.shadow.mapSize.set(n, n); Object.assign(sun.shadow.camera, { left: -205, right: 205, top: 170, bottom: -170, near: 10, far: 700 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = phone ? .35 : .2; sun.target.position.set(0, 0, 72); const hemi = new T.HemisphereLight('#fff', '#888', .7); scene.add(sun, sun.target, hemi);
 const world = build(scene, renderer, phone), man = person(); scene.add(man.root, man.shadow);
+
+/* day, evening (the sun goes down behind the road), night */
+const C = (o, k, v) => o.uniforms[k].value.setRGB(...v), MODES = {
+  day: { sun: ['#fff0d8', 3.5, [.62, .78, -.12]], hemi: ['#cfe2ff', '#8d8069', .75], exp: .92, fog: '#b4c9da', under: '#8f877a', lo: [.47, .67, .88], hi: [.07, .23, .60], ca: [.70, .75, .82], cb: [1.05, 1.03, 1], sc: [1, .93, .8], at: [.62, .78, -.12], wide: .1, star: 0, sea: [1, 1, 1], glow: 1, sh: .46, lamp: 0 },
+  eve: { sun: ['#ff9548', 3.4, [-.42, .46, .78]], hemi: ['#e3b4b8', '#7b5a4c', .62], exp: .95, fog: '#d8a58c', under: '#7a5a4c', lo: [.98, .52, .30], hi: [.20, .20, .46], ca: [.55, .30, .36], cb: [1.15, .62, .40], sc: [1.2, .62, .25], at: [-.40, .13, .90], wide: .55, star: 0, sea: [.95, .66, .58], glow: .7, sh: .40, lamp: .55 },
+  night: { sun: ['#9db8ff', .34, [.62, .78, -.12]], hemi: ['#40588c', '#231f22', .42], exp: 1.12, fog: '#0d1729', under: '#14151b', lo: [.030, .052, .105], hi: [.006, .012, .038], ca: [.02, .03, .06], cb: [.05, .065, .11], sc: [.5, .6, .8], at: [.45, .62, -.64], wide: .03, star: .8, sea: [.10, .14, .22], glow: .16, sh: .30, lamp: 1 } };
+const envs = {}, lampsOn = lamps(scene), five = Array.from({ length: 5 }, () => { const l = new T.PointLight('#fff', 0, 50, 1.6); scene.add(l); return l; });
+const IN = [[58.5, -52, 10.5, '#fff1de', 150, 46], [58.5, -16, 11, '#fff1de', 170, 70], [58.5, 20, 11, '#fff1de', 170, 60], [27, 4.6, 10.5, '#fff1de', 70, 40]], OUT = [[.9, -53, 6.5, '#ffd9b8', 230, 40], [.9, -22, 6.5, '#ffd9b8', 230, 40], [5, 5, 8, '#ffd2a0', 220, 38], [40, -6, 9, '#fff1de', 330, 80]];
+let mode = 'day', wasIn = null;
+function light(inside) {
+  wasIn = inside; const m = MODES[mode], d = m.sun[2]; hemi.color.set(inside ? '#fff6ec' : m.hemi[0]); hemi.groundColor.set(inside ? '#a89a88' : m.hemi[1]); hemi.intensity = inside ? .72 : m.hemi[2];
+  scene.environment = envs[inside ? 'day' : mode] || envs[mode]; scene.environmentIntensity = inside ? .7 : 1; const a = inside ? [-.35, .1, .22] : [-d[0] / d[1], -d[2] / d[1], m.sh]; man.slant(...a); slant(-d[0] / d[1], -d[2] / d[1], m.sh);
+  (inside ? IN : OUT).forEach((q, i) => { const l = five[i]; l.position.set(q[0], q[2], -q[1]); l.color.set(q[3]); l.distance = q[5]; l.intensity = q[4] * (inside ? 1 : i === 3 ? Math.max(.55, m.lamp) : m.lamp); }); five[4].color.set('#ffe3c2'); five[4].distance = 60; five[4].intensity = inside ? 0 : mode === 'night' ? 190 : 0;
+}
+function sky3(k) { const m = MODES[k], u = dome.material; for (const c of ['lo', 'hi', 'ca', 'cb', 'sc']) C(u, c, m[c]); u.uniforms.sd.value.set(...m.at).normalize(); u.uniforms.wide.value = m.wide; u.uniforms.star.value = m.star; }
+function setMode(k) {
+  for (const e of new Set([k, 'day'])) if (!envs[e]) { sky3(e); under.material.color.set(MODES[e].under); const p = dome.position.clone(); dome.position.set(0, 0, 0); es.add(dome, under); envs[e] = pm.fromScene(es, 0, 1, 5000).texture; scene.add(dome); dome.position.copy(p); }
+  mode = k; const m = MODES[k]; sky3(k); sun.color.set(m.sun[0]); sun.intensity = m.sun[1]; sun.position.set(...m.sun[2]).multiplyScalar(300).add(sun.target.position); scene.fog.color.set(m.fog); renderer.toneMappingExposure = m.exp; world.sea.material.uniforms.dim.value.setRGB(...m.sea);
+  world.sea.parent.traverse(o => { let p = o; while (p) { if (p === decoRoot || p.userData.own) return; p = p.parent; } const q = o.material; if (!q || !q.emissive || q.emissive.getHex() === 0) return; q.userData.e0 ??= q.emissiveIntensity; q.emissiveIntensity = q.userData[k] ?? q.userData.e0 * m.glow; });
+  shine(['day', 'eve', 'night'].indexOf(k)); lampsOn(k !== 'day'); light(!!wasIn); renderer.shadowMap.needsUpdate = true; document.querySelectorAll('#neram button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === k));
+}
+document.querySelectorAll('#neram button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
 
 /* where the person stands: X, Y, heading in degrees (0 = towards the sea) */
 const places = { left: [-60, -256, -72], right: [-152, -256, 72], gate: [-106, -249, 4], parking: [-27, -139, 0], hall: [-30, -18, 86], path: [.9, -68, 0], inside: [58.5, 20, 180], beach: [20, 62, 62] };
@@ -27,15 +49,15 @@ el.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) 
 document.querySelectorAll('#idam button').forEach(b => b.addEventListener('click', () => { const v = $('#thirai'); v.classList.add('on'); setTimeout(() => { go(b.dataset.p); v.classList.remove('on'); }, 220); }));
 
 /* he walks in by himself: from the main gate, past the parking, along the path, through the door, up the middle aisle to the stage */
-const LANE = [[.9, -58], [.9, -8], [1.3, 1], [4.6, 5], [10, 4.6], [24, 4.6], [50, 4.6], [57, 1.5], [58.5, -6], [58.5, -40.5]], FOOT = [[-106, -218], [-84, -196], [-58, -176], [-43, -150], [-28, -122], [-10, -101], [4.5, -91], [2.2, -72], ...LANE], RIDE = [[-122, -254], [-109, -243], [-106, -222], [-92, -200], [-62, -182], [-44, -156], [-28, -126], [-13, -106], [-7, -92], [-7, -73]];
+const LANE = [[.9, -58], [.9, -8], [1.3, 1], [4.6, 5], [10, 4.6], [24, 4.6], [50, 4.6], [57, 1.5], [58.5, -6], [58.5, -40.5]], FOOT = [[-106, -218], [-84, -196], [-58, -176], [-43, -150], [-28, -122], [-10, -101], [4.5, -91], [2.2, -72], ...LANE], RIDE = [[-122, -254], [-109, -243], [-106, -222], [-92, -200], [-62, -182], [-44, -156], [-28, -126], [-24, -100], [-25, -62], [-37, -24], [-42.6, 2], [-42.6, 39]], BACK = [[-30, 30], [-15, -46], [-5.5, -63], [.9, -61], ...LANE.slice(1)];
 const setAuto = on => { auto = on; $('#ulle').setAttribute('aria-pressed', !!on); }, fade = f => { const v = $('#thirai'); v.classList.add('on'); setTimeout(() => { f(); v.classList.remove('on'); }, 220); };
 $('#ulle').addEventListener('click', () => { if (auto) return setAuto(null); document.body.classList.add('thodangiyachu'); fade(() => { if (pick === 'walk') { go('gate'); setAuto({ i: 0, R: FOOT }); } else { go('gate'); me.x = -158; me.y = -254; me.h = me.view = Math.PI / 2; mount(pick); setAuto({ i: 0, R: RIDE, ride: true }); } }); });
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function steer(dt) {
   const A = auto, p = A.R[A.i], dx = p[0] - me.x, dy = p[1] - me.y, end = A.i === A.R.length - 1, l = Math.hypot(dx, dy);
-  if (A.wait > 0) { A.wait -= dt; if (A.wait <= 0) { dismount(); setAuto({ i: 0, R: LANE }); } return 1e-6; }
-  if (l < (end ? (A.ride ? 1.6 : .7) : A.ride ? 5 : 2)) { if (end) { if (A.ride) A.wait = 1.1; else setAuto(null); return 1e-6; } A.i++; return 1; }
-  const d = wrap(Math.atan2(dx, dy) - me.h), t = A.ride ? 1.15 : 1.5; me.h += Math.max(-t * dt, Math.min(t * dt, d)); return A.ride ? Math.min(1, (end ? .12 + l / 26 : 1)) * (Math.abs(d) > .5 ? .5 : 1) : Math.abs(d) > .9 ? .45 : A.R === FOOT && A.i < 8 ? 1.4 : 1;     // a little faster on the long way from the gate
+  if (A.wait > 0) { A.wait -= dt; if (A.wait <= 0) { dismount(); setAuto({ i: 0, R: BACK }); } return 1e-6; }
+  if (l < (end ? (A.ride ? 2 : .7) : A.ride ? 5 : 2)) { if (end) { if (A.ride) A.wait = 1.1; else setAuto(null); return 1e-6; } A.i++; return 1; }
+  const d = wrap(Math.atan2(dx, dy) - me.h), t = A.ride ? 1.15 : 1.5; me.h += Math.max(-t * dt, Math.min(t * dt, d)); return A.ride ? Math.min(1, (end ? .12 + l / 26 : 1)) * (Math.abs(d) > .5 ? .5 : 1) : Math.abs(d) > .9 ? .45 : (A.R === FOOT && A.i < 8) || (A.R === BACK && A.i < 3) ? 1.4 : 1;     // a little faster on the long way from the gate
 }
 
 /* riding: pick is what the buttons say, on is what he sits on now, left is what stands parked */
@@ -60,15 +82,19 @@ function frame(dt, t) { wall = all();
   me.v += ((f > 0 ? (on ? on.speed : 7.2) * f : f < 0 ? (on ? -5 : -3.4) : 0) - me.v) * e(0, on ? 1.7 : 5); if (Math.abs(me.v) < .02) me.v = 0; me.w += (r * (on ? Math.min(1.1, .25 + Math.abs(me.v) / 11) : 1.25) - me.w) * e(0, 8); me.h += me.w * dt;
   const ox = me.x, oy = me.y; me.x += Math.sin(me.h) * me.v * dt; me.y += Math.cos(me.h) * me.v * dt; push(); if (on && !auto && zone(me.x, me.y)) { me.x = ox; me.y = oy; pick = 'walk'; vchip(); dismount(); } const real = Math.hypot(me.x - ox, me.y - oy) / Math.max(dt, 1e-3) * Math.sign(me.v || 1);
   me.view += (me.h - me.view) * (snap ? 1 : e(0, 5.5)); if (on) { on.at(me.x, me.y, me.h); on.step(Math.abs(real) < 25 ? real * dt : 0, dt); on.shade(); man.ride(on, me.x, me.y, me.h, t); } else { man.root.position.x = me.x; man.root.position.z = -me.y; man.root.rotation.y = -me.h; man.step(dt, Math.abs(real) < 11 ? real : me.v, .04); }
+  { const inn = me.x > 15 && me.x < 100 && me.y > -70 && me.y < 38; if (inn !== wasIn) light(inn); if (!inn) five[4].position.set(me.x - Math.sin(me.view) * 7, 12, -(me.y - Math.cos(me.view) * 7)); }
   // camera stays behind the person and comes closer if a wall is in the way
   const tall = cam.aspect < 1, room_ = me.x > 15 && me.x < 100 && me.y > -70 && me.y < 38, lane = me.x > -4 && me.x < 16 && me.y > -66 && me.y < 16, want = on ? on.far + (tall ? 3 : 0) : room_ ? 12 : lane ? 12.5 : tall ? 15.5 : 15, s = Math.sin(me.view), c = Math.cos(me.view), side = tall ? 0 : 1, hx = me.x + c * side * .4, hy = me.y - s * side * .4; base += ((room_ ? .13 : lane ? .07 : .2) - base) * (snap ? 1 : e(0, 1.6)); let D = want; for (let d = 1.5; d <= want; d += .5) { const z = 5.6 + d * (base + pitch * .5); if (!free(hx - s * d, hy - c * d, z)) { D = Math.max(2.6, d - .8); break; } } dist += (D - dist) * (snap ? 1 : e(0, D < dist ? 12 : 2.5));
   eye.set(hx - s * dist + c * side * .6, Math.max(1.2, 5.6 + dist * (base + pitch * .5)), -(hy - c * dist - s * side * .6)); at.set(me.x + s * 14 + c * side, (tall ? 5 : 4.6) - pitch * 13, -(me.y + c * 14 - s * side)); cam.position.copy(eye); cam.lookAt(at); man.root.visible = dist > 3.2; dome.position.copy(cam.position); snap = false; world.tick(t); renderer.render(scene, cam);
 }
 function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, ratio)); renderer.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 68 : 56; cam.updateProjectionMatrix(); } let ratio = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2); addEventListener('resize', size); size();
 
-pick = ['car', 'horse', 'bike'].includes(q.get('v')) ? q.get('v') : 'walk'; vchip(); go(q.get('p') in places ? q.get('p') : 'gate'); room(scene).then(shade); wear(['none', 'pink', 'white', 'green', 'screens', 'rings'].includes(q.get('d')) ? q.get('d') : 'pink');
+pick = ['car', 'horse', 'bike'].includes(q.get('v')) ? q.get('v') : 'walk'; vchip(); setMode(['day', 'eve', 'night'].includes(q.get('m')) ? q.get('m') : 'day'); go(q.get('p') in places ? q.get('p') : 'gate'); room(scene).then(shade); wear(['none', 'pink', 'white', 'green', 'screens', 'rings'].includes(q.get('d')) ? q.get('d') : 'pink');
 T.DefaultLoadingManager.onLoad = () => {
   if (frame.on) return; frame.on = true; shade(); if (pick !== 'walk') mount(pick); frame(.016, 0); renderer.shadowMap.autoUpdate = false; document.body.classList.add('ready');
   let last = performance.now(), slow = 0, cnt = 0; const loop = now => { const raw = now - last; last = now; if (!window.__hold) frame(Math.min(.05, raw / 1000), now / 1000); if (++cnt > 30 && raw < 400) { slow = slow * .96 + raw * .04; if (slow > 34 && ratio > .8 && cnt > 90) { ratio = Math.max(.8, ratio * .82); cnt = 31; slow = 20; size(); } } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 };
-window.__t = { cam, scene, get on() { return on && on.k; }, get parked() { return parked && parked.k; }, zone, get auto() { return auto; }, get deco() { return decoNow; }, all, me, frame, renderer, go, get ratio() { return ratio; }, snap() { snap = true; } };
+window.__t = { get mode() { return mode; }, setMode, cam, scene, get on() { return on && on.k; }, get parked() { return parked && parked.k; }, zone, get auto() { return auto; }, get deco() { return decoNow; }, all, me, frame, renderer, go, get ratio() { return ratio; }, snap() { snap = true; } };
+
+/* leaving the page: give the graphics memory back at once; coming back with the back button: start fresh */
+addEventListener('pagehide', () => { window.__hold = 1; renderer.dispose(); renderer.forceContextLoss(); }); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });

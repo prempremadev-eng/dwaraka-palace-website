@@ -93,3 +93,6 @@ function frame(t) {
 function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 62 : 50; cam.updateProjectionMatrix(); need(); }
 addEventListener('resize', size);
 load().then(() => { setNight(false); size(); hint.innerHTML = phone ? 'ஒரு விரலால் இழுத்துத் திருப்புங்கள்<span>இரண்டு விரலால் கிட்டே, தூரம்</span>' : 'மவுஸால் இழுத்துத் திருப்புங்கள்<span>சக்கரத்தை உருட்டினால் கிட்டே, தூரம்</span>'; window.__ok = { to, now, view, setNight, cam, info: () => R.info.render }; if (location.hash.slice(1) in V) view(location.hash.slice(1)); }).catch(e => { console.error(e); hint.textContent = 'திறக்க முடியவில்லை. பக்கத்தை மறுபடி திறந்து பாருங்கள்.'; });
+
+/* leaving the page: give the graphics memory back at once; coming back with the back button: start fresh */
+addEventListener('pagehide', () => { cancelAnimationFrame(anim); anim = 1; R.dispose(); R.forceContextLoss(); }); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });

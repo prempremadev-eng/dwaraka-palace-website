@@ -48,6 +48,7 @@ export function person() {
   let ph = 0, amp = 0; const P = skirt.geometry.attributes.position;
   return {
     root, shadow,
+    slant(dx, dz, o) { flat.elements[4] = dx; flat.elements[6] = dz; sh.opacity = o; },
     sit(v) {                                      // on a vehicle: legs belong to the vehicle, arms reach forward
       for (const o of [skirt, FL, FR]) o.visible = !v; parts.forEach((p, i) => { let q = p, on = true; while (q && q !== root) { on = on && q.visible; q = q.parent; } shadow.children[i].visible = on; });
       if (!v) { root.rotation.x = 0; for (const A of [L, R]) A[0].rotation.z = A === L ? -.10 : .10; }
