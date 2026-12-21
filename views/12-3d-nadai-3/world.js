@@ -206,13 +206,15 @@ export function build(scene, renderer, phone) {
   box(blueDoor, -43.5, -37, 61.75, 62, 0, 8.6); box(blueDoor, -27, -26.75, 87, 93, 0, 8.6); for (const y of [67, 74]) { box(white, -27, -26.8, y - .3, y + 3.3, 0, 7.4); box(wood, -27, -26.7, y, y + 3, 0, 7); }
   for (const z of [17, 29]) for (const [a, b] of [[66, 78], [81, 93]]) { box(white, -27, -26.7, a - .5, b + .5, z - .5, z + 8.5); box(z > 20 || a > 80 ? shutter : tint, -27, -26.6, a, b, z, z + 8); box(steel, -26.5, -26.3, a, b, z + 2.6, z + 2.8); }
   for (const x of [-48, -36]) for (const y of [70, 86]) bar(steel, [x, y, 42], [x, y, 53 + (y > 80 ? 3 : 0)], .28); { const g = new T.BoxGeometry(17, .4, 21); g.rotateX(.17); g.translate(-42, 54.6, -78); add(grey, g); } box(shutter, -47, -42, 72, 80, 42.4, 46.5); box(grey, -40, -37, 73, 79, 42.4, 45.5);
-  box(wood, -26.6, -13, 96, 96.5, 0, 6.8, 3); solid(-27, -13, 95.5, 97, 7); box(white, -13, -11.6, 95.6, 97, 0, 8);
+  /* the wooden gate to the beach stands open, both halves swung outwards */ for (const [x, s] of [[-26.5, 1], [-13.1, -1]]) { box(wood, x - .2, x + .2, 96.3, 102.8, .25, 6.8, 3); for (const z of [1.4, 5.6]) box(dark, Math.min(x, x + s * .32), Math.max(x, x + s * .32), 96.3, 102.8, z, z + .3); solid(x - .4, x + .4, 96, 103, 7); } box(white, -13, -11.6, 95.6, 97, 0, 8);
 
   /* the mandapam */
   const HX = 17, HX1 = 100, HY0 = -70, HY1 = 38, RH = 19.6;
   box(tanLo, HX - .42, HX1 + .4, HY0 - .42, HY1 + .42, 20.2, 20.4);
   // the room itself comes from deco.js; these are its walls, open at the entrance (y 0..9)
-  solid(16.7, 17.5, HY0, 0, 11); solid(16.7, 17.5, 9.1, HY1, 11); solid(17, 21.8, -.2, 0, 8); solid(17, 21.8, 9.1, 9.3, 8); solid(99, 100.6, HY0, HY1, 20); solid(17, 100, 37.6, 38.5, 11); solid(17, 41.6, HY0, -50, 13); solid(75.4, 100, HY0, -50, 13); solid(41.5, 75.5, HY0, -66.5, 13); solid(41.5, 75.5, HY0, -45.5, 3); solid(52.4, 64.6, -46, -43.8, 2.4);
+  solid(16.7, 17.5, HY0, 0, 11); solid(16.7, 17.5, 9.1, HY1, 11); solid(17, 21.8, -.2, 0, 8); solid(17, 21.8, 9.1, 9.3, 8); solid(99, 100.6, HY0, HY1, 20); solid(17, 54, 37.6, 38.5, 11); solid(63, 100, 37.6, 38.5, 11);
+  // the back door to the garden (x 54..63) stands open: two glass leaves swung outwards
+  for (const x of [54, 63]) { box(rail, x - .05, x + .05, 38.1, 42.5, .3, 8.4); for (const y of [38.05, 42.4]) box(dark, x - .11, x + .11, y, y + .2, .05, 8.6); for (const z of [.05, 8.4]) box(dark, x - .11, x + .11, 38.05, 42.6, z, z + .22); bar(steel, [x + (x < 58 ? .3 : -.3), 41.9, 3.2], [x + (x < 58 ? .3 : -.3), 41.9, 5], .06); solid(x - .3, x + .3, 38, 42.6, 8.6); } solid(17, 41.6, HY0, -50, 13); solid(75.4, 100, HY0, -50, 13); solid(41.5, 75.5, HY0, -66.5, 13); solid(41.5, 75.5, HY0, -45.5, 3); solid(52.4, 64.6, -46, -43.8, 2.4);
   for (const y of [-28, -6, 16]) solid(23, 24.6, y - .8, y + .8, 13); for (const [a, b] of [[31.8, 53.7], [63.3, 85.2]]) { solid(a, b, -35, -1.6, 3.8); solid(a, b, 10.6, 30, 3.8); }
   // the real wall panels, straightened from our own photo (34.8 x 6.8 feet per repeat)
   const pt = photo('panel.jpg'), panel = M({ map: pt, color: '#fff3da', emissive: '#ffe9c4', emissiveMap: pt, emissiveIntensity: .55, roughness: .75 }); panel.userData = { eve: .5, night: .34 };
@@ -249,7 +251,7 @@ export function build(scene, renderer, phone) {
   const chk = M({ roughness: .45, map: canvas(256, 256, (g) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#8f969c' : '#e6e6e2'; g.fillRect(i * 64, j * 64, 64, 64); } }, true) }); area(chk, 98.4, 124, 60.4, 82, 1.07, 4.2); solid(98.4, 124, 60.4, 82, 1);
   const hedge = (x0, x1, y0, y1, h) => { box(veli, x0, x1, y0, y1, 0, h, 8, h); area(veliTop, x0, x1, y0, y1, h + .02, 5); solid(x0, x1, y0, y1, h); const n = Math.round((x1 - x0 + y1 - y0) / 1.25); for (let i = 0; i < n; i++) tuft.push([rr(x0, x1), rr(y0, y1), h - .55, rr(.8, 1.2), rnd() * 6]); };
   const tuft = [];
-  hedge(22, 84, 42.6, 45.6, 3); hedge(-11, 132, 101, 104.5, 3.8); hedge(127, 130, 56, 98, 3.4); hedge(26, 42, -172, -168, 2.6); hedge(15, 60, -84, -81, 3);
+  hedge(22, 53, 42.6, 45.6, 3); hedge(64, 84, 42.6, 45.6, 3); area(kal, 55, 62, 52.4, 84.5, .034, 6); hedge(-11, 132, 101, 104.5, 3.8); hedge(127, 130, 56, 98, 3.4); hedge(26, 42, -172, -168, 2.6); hedge(15, 60, -84, -81, 3);
   for (let i = 0; i < 26; i++) { const x = rr(-80, 40); tuft.push([x, rr(-237, -234.4), .2, rr(.9, 1.5), rnd() * 6]); } for (let i = 0; i < 14; i++) tuft.push([rr(-144, -129), rr(-239, -235.6), 1.9, rr(1, 1.6), rnd() * 6]);
   scene.add(inst(bush(9, 1.2, 1, 1), lf3, tuft));
   box(oldWhite, 132, 133, 36, 106, 0, 11, 10); for (let y = 38; y < 107; y += 9) box(oldWhite, 131.6, 133.4, y - .8, y + .8, 0, 13.8, 10); solid(131, 134, 36, 106, 11); box(oldWhite, 100, 132, 36, 37, 0, 11, 10); solid(100, 132, 35, 37.5, 11);

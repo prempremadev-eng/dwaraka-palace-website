@@ -1,8 +1,9 @@
 import * as T from './three.module.min.js';
-import { build, sky, solids } from './world.js?v=2';
-import { person } from './person.js?v=2';
-import { room, dress, blocks, lamps, shine, decoRoot } from './deco.js?v=2';
-import { vehicle, slant } from './vandi.js?v=2';
+import { build, sky, solids } from './world.js?v=3';
+import { person } from './person.js?v=3';
+import { room, dress, blocks, lamps, shine, decoRoot } from './deco.js?v=3';
+import { vehicle, slant } from './vandi.js?v=3';
+import { sound } from './sound.js?v=3';
 const $ = s => document.querySelector(s), phone = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600, q = new URLSearchParams(location.search);
 const renderer = new T.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; $('#kaatchi').appendChild(renderer.domElement);
@@ -34,9 +35,9 @@ function setMode(k) {
 document.querySelectorAll('#neram button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
 
 /* where the person stands: X, Y, heading in degrees (0 = towards the sea) */
-const places = { left: [-60, -256, -72], right: [-152, -256, 72], gate: [-106, -249, 4], parking: [-27, -139, 0], hall: [-30, -18, 86], path: [.9, -68, 0], inside: [58.5, 20, 180], beach: [20, 62, 62] };
-const me = { x: 0, y: 0, h: 0, v: 0, w: 0, view: 0 }; let look = 0, pitch = 0;
-const go = k => { const p = places[k]; me.x = p[0]; me.y = p[1]; me.h = me.view = p[2] * Math.PI / 180; me.v = me.w = 0; auto = null; if (on && zone(p[0], p[1])) { on.show(false); on = null; man.sit(null); } look = pitch = 0; snap = true; document.querySelectorAll('#idam button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === k)); }; let snap = true, auto = null;
+const places = { left: [-60, -256, -72], right: [-152, -256, 72], gate: [-106, -249, 4], parking: [-27, -139, 0], hall: [-30, -18, 86], path: [.9, -68, 0], inside: [58.5, 20, 180], back: [58.5, 22, 0], beach: [20, 62, 62], sand: [-19.8, 80, 0] };
+let revView = null; const snd = sound(); const me = { x: 0, y: 0, h: 0, v: 0, w: 0, view: 0 }; let look = 0, pitch = 0;
+const go = k => { const p = places[k]; me.x = p[0]; me.y = p[1]; me.h = me.view = p[2] * Math.PI / 180; me.v = me.w = 0; auto = null; if (on && zone(p[0], p[1])) { on.show(false); on = null; hornFor(null); man.sit(null); } look = pitch = 0; snap = true; revView = null; tour(k === 'inside' || k === 'back'); document.querySelectorAll('#idam button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === k)); }; let snap = true, auto = null;
 
 /* buttons, keys, swipe */
 const key = { f: 0, b: 0, l: 0, r: 0 }, map = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
@@ -49,22 +50,27 @@ el.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) 
 document.querySelectorAll('#idam button').forEach(b => b.addEventListener('click', () => { const v = $('#thirai'); v.classList.add('on'); setTimeout(() => { go(b.dataset.p); v.classList.remove('on'); }, 220); }));
 
 /* he walks in by himself: from the main gate, past the parking, along the path, through the door, up the middle aisle to the stage */
-const LANE = [[.9, -58], [.9, -8], [1.3, 1], [4.6, 5], [10, 4.6], [24, 4.6], [50, 4.6], [57, 1.5], [58.5, -6], [58.5, -40.5]], FOOT = [[-106, -218], [-84, -196], [-58, -176], [-43, -150], [-28, -122], [-10, -101], [4.5, -91], [2.2, -72], ...LANE], RIDE = [[-122, -254], [-109, -243], [-106, -222], [-92, -200], [-62, -182], [-44, -156], [-28, -126], [-24, -100], [-25, -62], [-37, -24], [-42.6, 2], [-42.6, 39]], BACK = [[-30, 30], [-15, -46], [-5.5, -63], [.9, -61], ...LANE.slice(1)];
+const LANE = [[.9, -58], [.9, -8], [1.3, 1], [4.6, 5], [10, 4.6], [24, 4.6], [50, 4.6], [57, 1.5], [58.5, -6], [58.5, -40.5]], FOOT = [[-106, -218], [-84, -196], [-58, -176], [-43, -150], [-28, -122], [-10, -101], [4.5, -91], [2.2, -72], ...LANE], RIDE = [[-122, -254], [-109, -243], [-106, -222], [-92, -200], [-62, -182], [-44, -156], [-28, -126], [-24, -100], [-25, -62], [-37, -24], [-42.6, 2], [-42.6, 39]], CAR = [...RIDE.slice(0, 8), [-23, -66], [-23, -20], [-23, 53]], SEAWAY = [[58.5, 30], [58.5, 50], [52, 62], [26, 70], [9, 70], [-8, 72], [-19.8, 86], [-19.8, 104], [-12, 130], [2, 176]], BACK = [[-30, 30], [-15, -46], [-5.5, -63], [.9, -61], ...LANE.slice(1)];
 const setAuto = on => { auto = on; $('#ulle').setAttribute('aria-pressed', !!on); }, fade = f => { const v = $('#thirai'); v.classList.add('on'); setTimeout(() => { f(); v.classList.remove('on'); }, 220); };
-$('#ulle').addEventListener('click', () => { if (auto) return setAuto(null); document.body.classList.add('thodangiyachu'); fade(() => { if (pick === 'walk') { go('gate'); setAuto({ i: 0, R: FOOT }); } else { go('gate'); me.x = -158; me.y = -254; me.h = me.view = Math.PI / 2; mount(pick); setAuto({ i: 0, R: RIDE, ride: true }); } }); });
+let out = false; function tour(b) { out = b; $('#ulle').textContent = b ? '▶ பின் கேட் வழியா பீச்சுக்கு' : '▶ கேட் முதல் மேடை வரை'; }
+$('#ulle').addEventListener('click', () => { if (auto) return setAuto(null); if (out && me.x > 17 && me.x < 100 && me.y > -46 && me.y < 38) { document.body.classList.add('thodangiyachu'); const f = () => setAuto({ i: me.y > 28 ? 1 : 0, R: SEAWAY }); return Math.abs(me.x - 58.5) < 3 ? f() : fade(() => { me.x = 58.5; me.h = me.view = 0; snap = true; f(); }); } document.body.classList.add('thodangiyachu'); fade(() => { if (pick === 'walk') { go('gate'); setAuto({ i: 0, R: FOOT }); } else { go('gate'); me.x = -158; me.y = -254; me.h = me.view = Math.PI / 2; mount(pick); setAuto({ i: 0, R: pick === 'car' ? CAR : RIDE, ride: true, horn: 1 }); } }); });
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function steer(dt) {
   const A = auto, p = A.R[A.i], dx = p[0] - me.x, dy = p[1] - me.y, end = A.i === A.R.length - 1, l = Math.hypot(dx, dy);
+  // the car goes straight past its place, stops, and backs in: its tail to the wall, its front to the mandapam
+  if (A.rev) { A.rev += dt; if (A.rev < 1.7) return 1e-6; if (A.rev > 25 || (me.h > 1.5 && me.x < -37.2)) { A.rev = 0; A.wait = 1.6; return 1e-6; } me.h = Math.min(Math.PI / 2, me.h + Math.max(0, -me.v) * dt / 13); return -1; }
+  if (A.horn && me.y > -212) { A.horn = 0; snd.horn(on && on.k); }
   if (A.wait > 0) { A.wait -= dt; if (A.wait <= 0) { dismount(); setAuto({ i: 0, R: BACK }); } return 1e-6; }
-  if (l < (end ? (A.ride ? 2 : .7) : A.ride ? 5 : 2)) { if (end) { if (A.ride) A.wait = 1.1; else setAuto(null); return 1e-6; } A.i++; return 1; }
+  if (l < (end ? (A.ride ? 2 : .7) : A.ride ? 5 : 2)) { if (end) { if (A.R === CAR) { A.rev = 1; me.h = wrap(me.h); revView = -1.95; } else if (A.ride) A.wait = 1.1; else { setAuto(null); tour(A.R !== SEAWAY); } return 1e-6; } A.i++; return 1; }
   const d = wrap(Math.atan2(dx, dy) - me.h), t = A.ride ? 1.15 : 1.5; me.h += Math.max(-t * dt, Math.min(t * dt, d)); return A.ride ? Math.min(1, (end ? .12 + l / 26 : 1)) * (Math.abs(d) > .5 ? .5 : 1) : Math.abs(d) > .9 ? .45 : (A.R === FOOT && A.i < 8) || (A.R === BACK && A.i < 3) ? 1.4 : 1;     // a little faster on the long way from the gate
 }
 
 /* riding: pick is what the buttons say, on is what he sits on now, left is what stands parked */
-let pick = 'walk', on = null, parked = null; const zone = (x, y) => (x > -5.5 && x < 17 && y > -66 && y < 42) || (x > 15 && y > -70);
+let pick = 'walk', on = null, parked = null; const zone = (x, y) => (x > -5.5 && x < 17 && y > -66 && y < 42) || (x > 15 && y > -70 && y < 105);
 const vchip = () => document.querySelectorAll('#vandi button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pick));
-function mount(k) { if (parked) { parked.show(false); parked = null; } if (on) on.show(false); on = vehicle(scene, k); on.riding(true); on.show(true); man.sit(on); me.v = 0; snap = true; }
-function dismount() { if (!on) return; const v = on; on = null; parked = v; v.riding(false); v.at(me.x, me.y, me.h); v.shade(); man.sit(null); me.v = 0; const c = Math.cos(me.h), n = Math.sin(me.h), w = v.R + 1.5; me.x += c * w; me.y -= n * w; }
+function mount(k) { if (parked) { parked.show(false); parked = null; } if (on) on.show(false); on = vehicle(scene, k); on.riding(true); on.show(true); hornFor(k); man.sit(on); me.v = 0; snap = true; }
+const hornFor = k => { const b = $('#horn'); b.hidden = $('#irangu').hidden = !k; b.textContent = k === 'horse' ? 'கனைப்பு' : 'ஹார்ன்'; };
+function dismount() { if (!on) return; hornFor(null); const v = on; on = null; parked = v; v.riding(false); v.at(me.x, me.y, me.h); v.shade(); man.sit(null); me.v = 0; snd.door(v.k); revView = null; turn = .9; const c = Math.cos(me.h), n = Math.sin(me.h), w = v.R + 1.5; me.x += c * w; me.y -= n * w; }
 document.querySelectorAll('#vandi button').forEach(b => b.addEventListener('click', () => { const k = b.dataset.v; setAuto(null); if (k === pick && k !== 'walk' && on) return; pick = k; vchip(); document.body.classList.add('thodangiyachu'); if (k === 'walk') return dismount(); fade(() => { if (zone(me.x, me.y)) { const keep = pick; go('parking'); pick = keep; } mount(k); }); }));
 
 /* decorations */
@@ -74,14 +80,17 @@ const shade = () => { renderer.shadowMap.needsUpdate = true; };
 document.querySelectorAll('#alan button').forEach(b => b.addEventListener('click', () => wear(b.dataset.d)));
 
 /* walls */
-const all = () => { const S = solids.concat(blocks()); if (parked) { const r = parked.R; S.push([parked.x - r * .8, parked.x + r * .8, parked.y - r * 1.6, parked.y + r * 1.6, 4]); } return S; }; function push() { const R = on ? on.R : 1.25, S = all(); for (let i = 0; i < 3; i++) for (const [a, b, c, d] of S) { const x = Math.max(a, Math.min(b, me.x)), y = Math.max(c, Math.min(d, me.y)), dx = me.x - x, dy = me.y - y, l = Math.hypot(dx, dy); if (l >= R) continue; if (l > 1e-4) { me.x = x + dx / l * R; me.y = y + dy / l * R; } else { const o = [[me.x - a, -1, 0], [b - me.x, 1, 0], [me.y - c, 0, -1], [d - me.y, 0, 1]].sort((p, q) => p[0] - q[0])[0]; me.x += o[1] * (o[0] + R); me.y += o[2] * (o[0] + R); } } me.x = Math.max(-190, Math.min(130, me.x)); me.y = Math.max(-262, Math.min(100, me.y)); }
+const all = () => { const S = solids.concat(blocks()); if (parked) { const r = parked.R, l = parked.k === 'car' ? 7.4 : r * 1.6, w = r * .8, s = Math.abs(Math.sin(parked.h)) > .7, a = s ? l : w, b = s ? w : l; S.push([parked.x - a, parked.x + a, parked.y - b, parked.y + b, 4]); } return S; }; function push() { const R = on ? on.R : 1.25, S = all(); for (let i = 0; i < 3; i++) for (const [a, b, c, d] of S) { const x = Math.max(a, Math.min(b, me.x)), y = Math.max(c, Math.min(d, me.y)), dx = me.x - x, dy = me.y - y, l = Math.hypot(dx, dy); if (l >= R) continue; if (l > 1e-4) { me.x = x + dx / l * R; me.y = y + dy / l * R; } else { const o = [[me.x - a, -1, 0], [b - me.x, 1, 0], [me.y - c, 0, -1], [d - me.y, 0, 1]].sort((p, q) => p[0] - q[0])[0]; me.x += o[1] * (o[0] + R); me.y += o[2] * (o[0] + R); } } me.x = Math.max(-190, Math.min(130, me.x)); me.y = Math.max(-262, Math.min(206, me.y)); }
 let wall = []; const free = (x, y, z) => !wall.some(([a, b, c, d, h]) => z < h && x > a - .5 && x < b + .5 && y > c - .5 && y < d + .5);
-let dist = 15, base = .2; const eye = new T.Vector3(), at = new T.Vector3();
+let dist = 15, base = .2, turn = 5.5; const eye = new T.Vector3(), at = new T.Vector3();
 function frame(dt, t) { wall = all();
   const g = auto ? steer(dt) : 0, f = g || Math.max(key.f, press.f) - Math.max(key.b, press.b), r = Math.max(key.r, press.r) - Math.max(key.l, press.l), e = (a, k) => 1 - Math.exp(-dt * k);
   me.v += ((f > 0 ? (on ? on.speed : 7.2) * f : f < 0 ? (on ? -5 : -3.4) : 0) - me.v) * e(0, on ? 1.7 : 5); if (Math.abs(me.v) < .02) me.v = 0; me.w += (r * (on ? Math.min(1.1, .25 + Math.abs(me.v) / 11) : 1.25) - me.w) * e(0, 8); me.h += me.w * dt;
   const ox = me.x, oy = me.y; me.x += Math.sin(me.h) * me.v * dt; me.y += Math.cos(me.h) * me.v * dt; push(); if (on && !auto && zone(me.x, me.y)) { me.x = ox; me.y = oy; pick = 'walk'; vchip(); dismount(); } const real = Math.hypot(me.x - ox, me.y - oy) / Math.max(dt, 1e-3) * Math.sign(me.v || 1);
-  me.view += (me.h - me.view) * (snap ? 1 : e(0, 5.5)); if (on) { on.at(me.x, me.y, me.h); on.step(Math.abs(real) < 25 ? real * dt : 0, dt); on.shade(); man.ride(on, me.x, me.y, me.h, t); } else { man.root.position.x = me.x; man.root.position.z = -me.y; man.root.rotation.y = -me.h; man.step(dt, Math.abs(real) < 11 ? real : me.v, .04); }
+  { const far = !parked || on || auto || Math.hypot(me.x - parked.x, me.y - parked.y) > 12, b = $('#yeru'); if (b.hidden !== far) b.hidden = far; }
+  turn += (5.5 - turn) * e(0, .8); if (snap) me.view = me.h; else me.view += wrap((revView ?? me.h) - me.view) * e(0, revView === null ? turn : 1.1);
+  snd.tick(dt, on && on.k, Math.abs(real) < 25 ? real : 0, me.x > 17 && me.x < 100 && me.y > -70 && me.y < 38 ? 'hall' : me.y > 106 || (me.x > 17 && me.y > 52.5 && me.y < 104) ? 'soft' : 'stone', me.y, !!(auto && auto.rev) && me.v < -.5);
+  if (on) { on.at(me.x, me.y, me.h); on.step(Math.abs(real) < 25 ? real * dt : 0, dt); on.shade(); man.ride(on, me.x, me.y, me.h, t); } else { man.root.position.x = me.x; man.root.position.z = -me.y; man.root.rotation.y = -me.h; man.step(dt, Math.abs(real) < 11 ? real : me.v, .04); }
   { const inn = me.x > 15 && me.x < 100 && me.y > -70 && me.y < 38; if (inn !== wasIn) light(inn); if (!inn) five[4].position.set(me.x - Math.sin(me.view) * 7, 12, -(me.y - Math.cos(me.view) * 7)); }
   // camera stays behind the person and comes closer if a wall is in the way
   const tall = cam.aspect < 1, room_ = me.x > 15 && me.x < 100 && me.y > -70 && me.y < 38, lane = me.x > -4 && me.x < 16 && me.y > -66 && me.y < 16, want = on ? on.far + (tall ? 3 : 0) : room_ ? 12 : lane ? 12.5 : tall ? 15.5 : 15, s = Math.sin(me.view), c = Math.cos(me.view), side = tall ? 0 : 1, hx = me.x + c * side * .4, hy = me.y - s * side * .4; base += ((room_ ? .13 : lane ? .07 : .2) - base) * (snap ? 1 : e(0, 1.6)); let D = want; for (let d = 1.5; d <= want; d += .5) { const z = 5.6 + d * (base + pitch * .5); if (!free(hx - s * d, hy - c * d, z)) { D = Math.max(2.6, d - .8); break; } } dist += (D - dist) * (snap ? 1 : e(0, D < dist ? 12 : 2.5));
@@ -94,7 +103,14 @@ T.DefaultLoadingManager.onLoad = () => {
   if (frame.on) return; frame.on = true; shade(); if (pick !== 'walk') mount(pick); frame(.016, 0); renderer.shadowMap.autoUpdate = false; document.body.classList.add('ready');
   let last = performance.now(), slow = 0, cnt = 0; const loop = now => { const raw = now - last; last = now; if (!window.__hold) frame(Math.min(.05, raw / 1000), now / 1000); if (++cnt > 30 && raw < 400) { slow = slow * .96 + raw * .04; if (slow > 34 && ratio > .8 && cnt > 90) { ratio = Math.max(.8, ratio * .82); cnt = 31; slow = 20; size(); } } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 };
-window.__t = { get mode() { return mode; }, setMode, cam, scene, get on() { return on && on.k; }, get parked() { return parked && parked.k; }, zone, get auto() { return auto; }, get deco() { return decoNow; }, all, me, frame, renderer, go, get ratio() { return ratio; }, snap() { snap = true; } };
+
+/* sound: starts with the first touch; one button for on and off, one for the horn */
+const sb = $('#sattham'), hb = $('#horn'), sl = () => { sb.setAttribute('aria-pressed', snd.on); sb.querySelector('span').textContent = snd.on ? 'சத்தம்' : 'சத்தம் இல்லை'; }; sl(); for (const k of ['pointerup', 'keydown', 'click']) addEventListener(k, () => snd.start(), true);
+sb.addEventListener('click', () => { snd.toggle(); sl(); }); hb.addEventListener('click', () => { if (!snd.on) { snd.toggle(); sl(); } snd.start(); snd.horn(on && on.k); }); document.addEventListener('visibilitychange', () => snd.sleep(document.hidden)); addEventListener('pagehide', () => snd.close());
+$('#irangu').addEventListener('click', () => { setAuto(null); pick = 'walk'; vchip(); document.body.classList.add('thodangiyachu'); dismount(); });
+/* near the parked car, horse or bike: a button to get on again, right where it stands */
+$('#yeru').addEventListener('click', () => { const p = parked; if (!p || on) return; setAuto(null); const { x, y, h, k } = p; pick = k; vchip(); snd.start(); snd.door(); mount(k); me.x = x; me.y = y; me.h = h; me.view = h; me.w = 0; $('#yeru').hidden = true; });
+window.__t = { snd, get mode() { return mode; }, setMode, cam, scene, get on() { return on && on.k; }, get parked() { return parked && parked.k; }, zone, get auto() { return auto; }, get deco() { return decoNow; }, all, me, frame, renderer, go, get ratio() { return ratio; }, snap() { snap = true; } };
 
 /* leaving the page: give the graphics memory back at once; coming back with the back button: start fresh */
 addEventListener('pagehide', () => { window.__hold = 1; renderer.dispose(); renderer.forceContextLoss(); }); addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
