@@ -352,7 +352,17 @@ menuBtn.addEventListener("click", () => {
   const open = links.classList.toggle("open");
   menuBtn.setAttribute("aria-expanded", open);
 });
-links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => links.classList.remove("open")));
+links.querySelectorAll("a:not(.hide-lock)").forEach((a) => a.addEventListener("click", () => links.classList.remove("open")));
+
+// Hidden pages: the link only says "Hide"; five quick taps open it
+document.querySelectorAll(".hide-lock").forEach((a) => {
+  let n = 0, last = 0;
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const now = Date.now(); n = now - last < 1500 ? n + 1 : 1; last = now;
+    if (n >= 5) { n = 0; location.href = a.dataset.go; }
+  });
+});
 
 // Reveal on scroll
 const io = new IntersectionObserver((entries) => {

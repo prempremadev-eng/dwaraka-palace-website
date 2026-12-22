@@ -34,7 +34,18 @@ async function load(name) {
 }
 export async function room(scene) {
   scene.add(W);
-  (await load('hall')).visible = true;
+  const H = await load('hall'); H.visible = true; door(H);
+}
+/* the second glass door on the front (y -41.6..-32.4) stands open, both leaves swung inwards like the entrance */
+function door(H) {
+  const cut = { glass: [16.9, 17.1, -50.1, 0, -.1, 11.1], mullion: [16.8, 17.15, -37.2, -36.8, -.1, 8.65], steel: [16.6, 16.8, -37.6, -36.4, 2.4, 5.4] };
+  H.traverse(m => { const k = m.isMesh && !m.isInstancedMesh && Object.keys(mats).find(n => mats[n] === m.material && cut[n]); if (!k) return; const [x0, x1, y0, y1, z0, z1] = cut[k], P = m.geometry.attributes.position, I = m.geometry.index.array, keep = [], inn = i => { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); return x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1; };
+    for (let t = 0; t < I.length; t += 3) if (!(inn(I[t]) && inn(I[t + 1]) && inn(I[t + 2]))) keep.push(I[t], I[t + 1], I[t + 2]); if (keep.length < I.length) m.geometry.setIndex(keep); });
+  const G = new T.Group(), quad = (m, a, b, c, d) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.computeVertexNormals(); const o = new T.Mesh(g, m); if (m.transparent) o.renderOrder = 2; G.add(o); }, bx = (m, x0, x1, y0, y1, z0, z1) => { const o = new T.Mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.castShadow = true; G.add(o); };
+  const gl = mats.glass, ln = mats.mullion, st = mats.steel, pane = (a, b, z0) => quad(gl, [17, a, z0], [17, b, z0], [17, b, 11], [17, a, 11]);
+  pane(-50, -41.6, 0); pane(-32.4, -.1, 0); pane(-41.6, -32.4, 8.6);
+  if (gl) for (const y of [-41.62, -32.38]) { quad(gl, [17.2, y, .1], [21.7, y, .1], [21.7, y, 8.4], [17.2, y, 8.4]); if (ln) { bx(ln, 17.2, 21.7, y - .05, y + .05, 8.3, 8.4); bx(ln, 21.6, 21.7, y - .05, y + .05, .1, 8.4); } if (st) bx(st, 20.96, 21.04, y + (y < -37 ? .2 : -.2) - .04, y + (y < -37 ? .2 : -.2) + .04, 2.6, 5.2); }
+  H.add(G);
 }
 export async function dress(scene, k) { cur = k; if (k !== 'none' && !sets[k]) { sets[k] = load(k); sets[k].catch(() => delete sets[k]); } if (k !== 'none') await sets[k]; for (const n in sets) (await sets[n]).visible = n === cur; shine(lv); }
 

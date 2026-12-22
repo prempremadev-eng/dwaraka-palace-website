@@ -217,3 +217,7 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.2rem; }
 .vw a:hover b { text-decoration: underline; }
 .vw a:focus-visible { outline: 3px solid #d9899f; outline-offset: 4px; }
 @media (max-width: 640px) { .vw { grid-template-columns: 1fr; } }
+
+/* hidden pages: plain "Hide" label, opens after five taps */
+.hide-lock { user-select: none; -webkit-tap-highlight-color: transparent; }
+.hide-row a + a { margin-left: 1.2rem; }

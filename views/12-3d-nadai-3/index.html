@@ -28,4 +28,4 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;-webkit
 <div id="thirai"></div><div id="load" role="status">3D இடம் தயாராகுது...</div>
 <script>addEventListener('error',e=>{if(!document.body.classList.contains('ready'))document.getElementById('load').textContent='இந்த பிரவுசரில் 3D திறக்கவில்லை. Chrome-இல் திறந்து பாருங்க.';});addEventListener('unhandledrejection',()=>{});</script>
 <script>{const b=document.getElementById('thira'),p=document.getElementById('petti'),set=o=>{p.hidden=!o;b.setAttribute('aria-expanded',o);b.textContent=o?'✕ மூடு':'☰ மாற்ற'};b.onclick=()=>set(p.hidden);p.addEventListener('click',e=>{if(e.target.closest('nav button'))set(false)});addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&e.target!==b)set(false)},true);addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){set(false);b.focus()}})}</script>
-<script type="module" src="main.js?v=3"></script></body></html>
+<script type="module" src="main.js?v=4"></script></body></html>

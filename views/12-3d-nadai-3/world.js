@@ -212,7 +212,7 @@ export function build(scene, renderer, phone) {
   const HX = 17, HX1 = 100, HY0 = -70, HY1 = 38, RH = 19.6;
   box(tanLo, HX - .42, HX1 + .4, HY0 - .42, HY1 + .42, 20.2, 20.4);
   // the room itself comes from deco.js; these are its walls, open at the entrance (y 0..9)
-  solid(16.7, 17.5, HY0, 0, 11); solid(16.7, 17.5, 9.1, HY1, 11); solid(17, 21.8, -.2, 0, 8); solid(17, 21.8, 9.1, 9.3, 8); solid(99, 100.6, HY0, HY1, 20); solid(17, 54, 37.6, 38.5, 11); solid(63, 100, 37.6, 38.5, 11);
+  solid(16.7, 17.5, HY0, -41.6, 11); solid(16.7, 17.5, -32.4, 0, 11); solid(16.7, 17.5, 9.1, HY1, 11); solid(17, 21.8, -41.8, -41.5, 8); solid(17, 21.8, -32.5, -32.2, 8); /* the second glass door (y -41.6..-32.4) stands open too */ solid(17, 21.8, -.2, 0, 8); solid(17, 21.8, 9.1, 9.3, 8); solid(99, 100.6, HY0, HY1, 20); solid(17, 54, 37.6, 38.5, 11); solid(63, 100, 37.6, 38.5, 11);
   // the back door to the garden (x 54..63) stands open: two glass leaves swung outwards
   for (const x of [54, 63]) { box(rail, x - .05, x + .05, 38.1, 42.5, .3, 8.4); for (const y of [38.05, 42.4]) box(dark, x - .11, x + .11, y, y + .2, .05, 8.6); for (const z of [.05, 8.4]) box(dark, x - .11, x + .11, 38.05, 42.6, z, z + .22); bar(steel, [x + (x < 58 ? .3 : -.3), 41.9, 3.2], [x + (x < 58 ? .3 : -.3), 41.9, 5], .06); solid(x - .3, x + .3, 38, 42.6, 8.6); } solid(17, 41.6, HY0, -50, 13); solid(75.4, 100, HY0, -50, 13); solid(41.5, 75.5, HY0, -66.5, 13); solid(41.5, 75.5, HY0, -45.5, 3); solid(52.4, 64.6, -46, -43.8, 2.4);
   for (const y of [-28, -6, 16]) solid(23, 24.6, y - .8, y + .8, 13); for (const [a, b] of [[31.8, 53.7], [63.3, 85.2]]) { solid(a, b, -35, -1.6, 3.8); solid(a, b, 10.6, 30, 3.8); }
