@@ -15,8 +15,9 @@ figcaption{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;
 .w{opacity:.6;padding:40px;text-align:center}
 #lb{position:fixed;inset:0;background:#000;display:none;z-index:9;overflow:auto}#lb img{width:auto;max-width:none;height:100vh;margin:auto;cursor:zoom-out}#lb.z img{height:auto;width:200vw}
 #lb b{position:fixed;top:10px;right:16px;font-size:30px;color:#fff;cursor:pointer;z-index:10}
+header.min .row,header.min h1{display:none}#tg{font-size:16px;padding:2px 10px}
 </style></head><body>
-<header><h1>Dwaraka Palace: போட்டோக்கள் </h1>
+<header id="hd"><button id="tg" onclick="hd.classList.toggle('min')" title="பட்டன்களை மறை / காட்டு">☰</button><h1>Dwaraka Palace: போட்டோக்கள் </h1>
 <div class="row" id="ts"></div><div class="row" id="ds"></div><div class="row" id="vs"></div></header>
 <div id="note"></div><div class="g" id="m"></div>
 <div id="lb"><b onclick="lb.style.display='none'">✕</b><img id="lbi"></div>
@@ -34,6 +35,7 @@ function draw(){
  const q=Date.now();m.innerHTML=D[d][1].filter(([f])=>ty==='all'||(ty==='3d')===f.startsWith('3d/')).map(([f,c])=>`<figure><img src="${f}/${v}.jpg?${q}" onerror="this.parentNode.remove()"><figcaption><span>${D[d][0]} · ${V.find(x=>x[0]===v)[1]} · ${c}</span><a href="${f}/${v}.jpg" download="${d}-${v}-${c.includes('AI')?'AI':'3D'}-${c.includes('பகல்')?'day':'night'}.jpg">⬇ டவுன்லோட்</a></figcaption></figure>`).join('');
 }
 draw();
+let ly=0;addEventListener('scroll',()=>{const y=scrollY;if(y>ly+30)hd.classList.add('min');else if(y<ly-30||y<20)hd.classList.remove('min');ly=y},{passive:true});
 document.addEventListener('click',e=>{const t=e.target;if(t.tagName==='IMG'&&t.id!=='lbi'){lbi.src=t.src;lb.className='';lb.style.display='block'}else if(t.id==='lbi'){lb.classList.toggle('z')}});
 addEventListener('keydown',e=>{if(e.key==='Escape')lb.style.display='none'});
 </script></body></html>
