@@ -17,7 +17,7 @@ figcaption{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;
 #lb b{position:fixed;top:10px;right:16px;font-size:30px;color:#fff;cursor:pointer;z-index:10}
 </style></head><body>
 <header><h1>Dwaraka Palace: போட்டோக்கள் </h1>
-<div class="row" id="ds"></div><div class="row" id="vs"></div></header>
+<div class="row" id="ts"></div><div class="row" id="ds"></div><div class="row" id="vs"></div></header>
 <div id="note"></div><div class="g" id="m"></div>
 <div id="lb"><b onclick="lb.style.display='none'">✕</b><img id="lbi"></div>
 <script>
@@ -25,12 +25,13 @@ const V=[['1-front','முன்பக்கம்'],['2-right-side','வலத
 const D={ivory:['ஐவரி',[['ai/ivory-day','AI போட்டோ · பகல் ☀️'],['ai/ivory-night','AI போட்டோ · இரவு 🌙'],['3d/ivory/pagal','3D · பகல் ☀️'],['3d/ivory/iravu','3D · இரவு 🌙']]],
          chola:['சோழா',[['ai/chola-day','AI போட்டோ · பகல் ☀️'],['ai/chola-night','AI போட்டோ · இரவு 🌙'],['3d/chola/pagal','3D · பகல் ☀️'],['3d/chola/iravu','3D · இரவு 🌙']]]};
 const N={ivory:{'1-front':'✏️ மாற்றம் வேணும்: மேலே பந்தல் மாதிரி (பிரேம் சொன்னது, இன்னும் பண்ணணும்)','2-right-side':'✅ சூப்பர். இப்போதைக்கு மாற்றம் வேண்டாம்','3-left-side':'✅ அப்படியே வைக்கணும்','4-door':'✅ புது வளைவு டிசைன்','5-pillaiyar':'✅ செம்மையா இருக்கு'},chola:{}};
-let d=new URLSearchParams(location.search).get('d')||'ivory',v=location.hash.slice(1)||'1-front';
+const Q=new URLSearchParams(location.search);let ty=Q.get('t')||'all',d=Q.get('d')||'ivory',v=location.hash.slice(1)||'1-front';
 function draw(){
+ ts.innerHTML=[['all','எல்லாம்'],['ai','AI போட்டோ மட்டும்'],['3d','Blender 3D மட்டும்']].map(([k,n])=>`<button class="${k===ty?'on':''}" onclick="ty='${k}';draw()">${n}</button>`).join('');
  ds.innerHTML=Object.entries(D).map(([k,[n]])=>`<button class="${k===d?'on':''}" onclick="d='${k}';draw()">${n}</button>`).join('');
  vs.innerHTML=V.map(([k,n])=>`<button class="${k===v?'on':''}" onclick="v='${k}';location.hash=v;draw()">${n}</button>`).join('');
  const t=N[d][v];note.style.display=t?'block':'none';note.textContent=t||'';
- const q=Date.now();m.innerHTML=D[d][1].map(([f,c])=>`<figure><img src="${f}/${v}.jpg?${q}" onerror="this.parentNode.remove()"><figcaption><span>${D[d][0]} · ${V.find(x=>x[0]===v)[1]} · ${c}</span><a href="${f}/${v}.jpg" download="${d}-${v}-${c.includes('AI')?'AI':'3D'}-${c.includes('பகல்')?'day':'night'}.jpg">⬇ டவுன்லோட்</a></figcaption></figure>`).join('');
+ const q=Date.now();m.innerHTML=D[d][1].filter(([f])=>ty==='all'||(ty==='3d')===f.startsWith('3d/')).map(([f,c])=>`<figure><img src="${f}/${v}.jpg?${q}" onerror="this.parentNode.remove()"><figcaption><span>${D[d][0]} · ${V.find(x=>x[0]===v)[1]} · ${c}</span><a href="${f}/${v}.jpg" download="${d}-${v}-${c.includes('AI')?'AI':'3D'}-${c.includes('பகல்')?'day':'night'}.jpg">⬇ டவுன்லோட்</a></figcaption></figure>`).join('');
 }
 draw();
 document.addEventListener('click',e=>{const t=e.target;if(t.tagName==='IMG'&&t.id!=='lbi'){lbi.src=t.src;lb.className='';lb.style.display='block'}else if(t.id==='lbi'){lb.classList.toggle('z')}});
