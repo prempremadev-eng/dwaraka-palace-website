@@ -24,7 +24,7 @@ header.min .row,header.min h1{display:none}#tg{font-size:16px;padding:2px 10px}
 <script>
 const V=[['1-front','முன்பக்கம்'],['2-right-side','வலது பக்கம்'],['3-left-side','இடது பக்கம்'],['4-door','கண்ணாடி கதவு'],['5-pillaiyar','பிள்ளையார்']];
 const D={ivory:['ஐவரி',[['ai/ivory-day','AI போட்டோ · பகல் ☀️'],['ai/ivory-night','AI போட்டோ · இரவு 🌙'],['3d/ivory/pagal','3D · பகல் ☀️'],['3d/ivory/iravu','3D · இரவு 🌙']]],
-         chola:['சோழா',[['ai/chola-day','AI போட்டோ · பகல் ☀️'],['ai/chola-night','AI போட்டோ · இரவு 🌙'],['3d/chola/pagal','3D · பகல் ☀️'],['3d/chola/iravu','3D · இரவு 🌙']]]};
+         chola:['சோழா',[['ai/chola-melam/day','AI போட்டோ · செண்டா மேளம் · பகல் ☀️'],['ai/chola-melam/night','AI போட்டோ · செண்டா மேளம் · இரவு 🌙'],['ai/chola-day','AI போட்டோ · பகல் ☀️'],['ai/chola-night','AI போட்டோ · இரவு 🌙'],['3d/chola/pagal','3D · பகல் ☀️'],['3d/chola/iravu','3D · இரவு 🌙']]]};
 const N={ivory:{'1-front':'✏️ மாற்றம் வேணும்: மேலே பந்தல் மாதிரி (பிரேம் சொன்னது, இன்னும் பண்ணணும்)','2-right-side':'✅ சூப்பர். இப்போதைக்கு மாற்றம் வேண்டாம்','3-left-side':'✅ அப்படியே வைக்கணும்','4-door':'✅ புது வளைவு டிசைன்','5-pillaiyar':'✅ செம்மையா இருக்கு'},chola:{}};
 const Q=new URLSearchParams(location.search);let ty=Q.get('t')||'all',d=Q.get('d')||'ivory',v=location.hash.slice(1)||'1-front';
 function draw(){
