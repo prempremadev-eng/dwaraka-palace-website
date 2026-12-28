@@ -35,7 +35,7 @@ function draw(){
  const q=Date.now();m.innerHTML=D[d][1].filter(([f])=>ty==='all'||(ty==='3d')===f.startsWith('3d/')).map(([f,c])=>`<figure><img src="${f}/${v}.jpg?${q}" onerror="this.parentNode.remove()"><figcaption><span>${D[d][0]} · ${V.find(x=>x[0]===v)[1]} · ${c}</span><a href="${f}/${v}.jpg" download="${d}-${v}-${c.includes('AI')?'AI':'3D'}-${c.includes('பகல்')?'day':'night'}.jpg">⬇ டவுன்லோட்</a></figcaption></figure>`).join('');
 }
 draw();
-let ly=0;addEventListener('scroll',()=>{const y=scrollY;if(y>ly+30)hd.classList.add('min');else if(y<ly-30||y<20)hd.classList.remove('min');ly=y},{passive:true});
+let ly=0;addEventListener('scroll',()=>{const y=scrollY;if(y>ly+40){hd.classList.add('min');ly=y}else if(y<ly-40||y<20){hd.classList.remove('min');ly=y}},{passive:true});
 document.addEventListener('click',e=>{const t=e.target;if(t.tagName==='IMG'&&t.id!=='lbi'){lbi.src=t.src;lb.className='';lb.style.display='block'}else if(t.id==='lbi'){lb.classList.toggle('z')}});
 addEventListener('keydown',e=>{if(e.key==='Escape')lb.style.display='none'});
 </script></body></html>
