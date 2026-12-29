@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dwaraka Palace: சோழ ராயல் நைட் 360° சுற்றுலா</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#07100c;color:#f6f0e3;font-family:system-ui,'Noto Sans Tamil',sans-serif;touch-action:none;user-select:none}
+canvas{display:block;cursor:grab}canvas:active{cursor:grabbing}
+#mel{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(#07100cdd,#07100c00);pointer-events:none}
+#mel *{pointer-events:auto}#mel h1{margin:0;font-size:17px;font-weight:700;flex:1;text-shadow:0 1px 4px #000}
+#mel small{display:block;font-weight:400;font-size:13px;color:#ddb668}
+.btn{border:1px solid #ddb66899;background:#0e2a1fcc;color:#f6f0e3;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover,.btn[aria-pressed=true]{background:#80591a}
+#keezh{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));overflow-x:auto;background:linear-gradient(#07100c00,#07100cee)}
+#keezh button{flex:none}
+.hot{position:fixed;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;text-shadow:0 1px 4px #000;white-space:nowrap}
+.hot i{width:46px;height:46px;border-radius:50%;background:#ddb668e6;color:#0e2a1f;display:grid;place-items:center;font-style:normal;font-size:24px;box-shadow:0 0 0 6px #ddb66844,0 4px 14px #0009;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #ddb66822,0 4px 14px #0009}}
+#thirai{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}#thirai.on{opacity:1}
+#padam{position:fixed;inset:0;background:#050806f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:9;cursor:zoom-out}
+#padam[hidden]{display:none}#padam img{max-width:96vw;max-height:82vh;border-radius:8px}
+#udhavi{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#0e2a1fe6;border:1px solid #ddb668;border-radius:12px;padding:14px 18px;text-align:center;font-size:15px;transition:opacity .6s;pointer-events:none}
+#load{position:fixed;left:12px;bottom:64px;font-size:13px;color:#ddb668}
+#credit{position:fixed;right:12px;bottom:64px;font-size:12px;color:#bfc8bf;max-width:320px;text-align:right;text-shadow:0 1px 3px #000}
+</style></head><body>
+<div id="mel"><h1><span id="peyar">…</span><small>சோழ ராயல் நைட் · 360° (Blender 3D, சரியான அளவு)</small></h1>
+<button class="btn" id="nijamBtn">📷 நிஜத்தில் (AI)</button><button class="btn" id="isaiBtn" aria-pressed="false">🎵 இசை</button><a class="btn" href="../">🏗 3D நடை</a></div>
+<div id="keezh"></div>
+<div id="udhavi">இழுத்து (drag) சுற்றிப் பாருங்க · ● அம்புக்குறி தொட்டால் அடுத்த இடம்</div>
+<div id="load"></div><div id="credit">இசை: தவில் & நாதஸ்வரம், Vis M, Wikimedia Commons, CC BY 4.0</div>
+<div id="padam" hidden><span></span></div><div id="thirai"></div>
+<script type="module" src="tour.js?v=7"></script>
+</body></html>

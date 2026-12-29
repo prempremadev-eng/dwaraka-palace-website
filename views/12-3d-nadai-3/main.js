@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js';
-import { build, sky, solids } from './world.js?v=4';
-import { person } from './person.js?v=4';
-import { room, dress, blocks, lamps, shine, decoRoot } from './deco.js?v=4';
-import { vehicle, slant } from './vandi.js?v=4';
-import { sound } from './sound.js?v=4';
+import { build, sky, solids } from './world.js?v=5';
+import { person } from './person.js?v=5';
+import { room, dress, blocks, lamps, shine, decoRoot } from './deco.js?v=5';
+import { vehicle, slant } from './vandi.js?v=5';
+import { sound } from './sound.js?v=5';
 const $ = s => document.querySelector(s), phone = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600, q = new URLSearchParams(location.search);
 const renderer = new T.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' }); renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; $('#kaatchi').appendChild(renderer.domElement);
@@ -50,7 +50,7 @@ el.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) 
 document.querySelectorAll('#idam button').forEach(b => b.addEventListener('click', () => { const v = $('#thirai'); v.classList.add('on'); setTimeout(() => { go(b.dataset.p); v.classList.remove('on'); }, 220); }));
 
 /* he walks in by himself: from the main gate, past the parking, along the path, through the door, up the middle aisle to the stage */
-const LANE = [[.9, -58], [.9, -8], [1.3, 1], [4.6, 5], [10, 4.6], [24, 4.6], [50, 4.6], [57, 1.5], [58.5, -6], [58.5, -40.5]], LOOK = [[-21, -16, 90], [-15, -46], [-5.5, -63], [.9, -61], ...LANE.slice(1)], FOOT = [[-106, -218], [-84, -196], [-58, -176], [-43, -150], [-28, -122], [-10, -101], [-18, -62], ...LOOK], RIDE = [[-122, -254], [-109, -243], [-106, -222], [-92, -200], [-62, -182], [-44, -156], [-28, -126], [-24, -100], [-25, -62], [-37, -24], [-42.6, 2], [-42.6, 39]], CAR = [...RIDE.slice(0, 8), [-23, -66], [-23, -20], [-23, 53]], SEAWAY = [[58.5, 30], [58.5, 50], [52, 62], [26, 70], [9, 70], [-8, 72], [-19.8, 86], [-19.8, 104], [-12, 130], [2, 176]], BACK = [[-30, 30], ...LOOK];
+const LANE = [[.9, -58], [.9, -8], [1.3, 1], [4.6, 5], [10, 4.6], [24, 4.6], [50, 4.6], [57, 1.5], [58.5, -6], [58.5, -40.5]], LOOK = [[-40, -16, 90], [-24, -50], [-8, -70], [.9, -72], ...LANE], FOOT = [[-106, -218], [-84, -196], [-58, -176], [-43, -150], [-28, -122], [-27, -92], [-31, -50], ...LOOK], RIDE = [[-122, -254], [-109, -243], [-106, -222], [-92, -200], [-62, -182], [-44, -156], [-28, -126], [-24, -100], [-25, -62], [-37, -24], [-42.6, 2], [-42.6, 39]], CAR = [...RIDE.slice(0, 8), [-23, -66], [-23, -20], [-23, 53]], SEAWAY = [[58.5, 30], [58.5, 50], [52, 62], [26, 70], [9, 70], [-8, 72], [-19.8, 86], [-19.8, 104], [-12, 130], [2, 176]], BACK = [[-30, 30], ...LOOK];
 const setAuto = on => { auto = on; $('#ulle').setAttribute('aria-pressed', !!on); }, fade = f => { const v = $('#thirai'); v.classList.add('on'); setTimeout(() => { f(); v.classList.remove('on'); }, 220); };
 let out = false; function tour(b) { out = b; $('#ulle').textContent = b ? '▶ பின் கேட் வழியா பீச்சுக்கு' : '▶ கேட் முதல் மேடை வரை'; }
 $('#ulle').addEventListener('click', () => { if (auto) return setAuto(null); if (out && me.x > 17 && me.x < 100 && me.y > -46 && me.y < 38) { document.body.classList.add('thodangiyachu'); const f = () => setAuto({ i: me.y > 28 ? 1 : 0, R: SEAWAY }); return Math.abs(me.x - 58.5) < 3 ? f() : fade(() => { me.x = 58.5; me.h = me.view = 0; snap = true; f(); }); } document.body.classList.add('thodangiyachu'); fade(() => { if (pick === 'walk') { go('gate'); setAuto({ i: 0, R: FOOT }); } else { go('gate'); me.x = -158; me.y = -254; me.h = me.view = Math.PI / 2; mount(pick); setAuto({ i: 0, R: pick === 'car' ? CAR : RIDE, ride: true, horn: 1 }); } }); });
@@ -61,9 +61,9 @@ function steer(dt) {
   if (A.rev) { A.rev += dt; if (A.rev < 1.7) return 1e-6; if (A.rev > 25 || (me.h > 1.5 && me.x < -37.2)) { A.rev = 0; A.wait = 1.6; return 1e-6; } me.h = Math.min(Math.PI / 2, me.h + Math.max(0, -me.v) * dt / 13); return -1; }
   if (A.horn && me.y > -212) { A.horn = 0; snd.horn(on && on.k); }
   // at the front he stops, turns to the mandapam and looks at it for a moment before walking on
-  if (A.look > 0) { A.look -= dt; const d = wrap(A.face - me.h); me.h += Math.max(-1.3 * dt, Math.min(1.3 * dt, d)); if (A.look <= 0) A.i++; return 1e-6; }
+  if (A.look > 0) { A.look -= dt; const tall = cam.aspect < 1, f = tall ? A.face + .5 * Math.sin(Math.min(1, (A.full - A.look) / (A.full - .6)) * Math.PI * 2) * Math.min(1, (A.full - A.look) / .8) : A.face, d = wrap(f - me.h); me.h += Math.max(-1.3 * dt, Math.min(1.3 * dt, d)); if (A.look <= 0) A.i++; return 1e-6; }
   if (A.wait > 0) { A.wait -= dt; if (A.wait <= 0) { dismount(); setAuto({ i: 0, R: BACK }); } return 1e-6; }
-  if (l < (end ? (A.ride ? 2 : .7) : A.ride ? 5 : p[2] !== undefined ? .8 : 2)) { if (p[2] !== undefined && !end) { A.look = 3.4; A.face = p[2] * Math.PI / 180; return 1e-6; } if (end) { if (A.R === CAR) { A.rev = 1; me.h = wrap(me.h); revView = -1.95; } else if (A.ride) A.wait = 1.1; else { setAuto(null); tour(A.R !== SEAWAY); } return 1e-6; } A.i++; return 1; }
+  if (l < (end ? (A.ride ? 2 : .7) : A.ride ? 5 : p[2] !== undefined ? .8 : 2)) { if (p[2] !== undefined && !end) { A.look = A.full = cam.aspect < 1 ? 6 : 3.4; A.face = p[2] * Math.PI / 180; return 1e-6; } if (end) { if (A.R === CAR) { A.rev = 1; me.h = wrap(me.h); revView = -1.95; } else if (A.ride) A.wait = 1.1; else { setAuto(null); tour(A.R !== SEAWAY); } return 1e-6; } A.i++; return 1; }
   const d = wrap(Math.atan2(dx, dy) - me.h), t = A.ride ? 1.15 : 1.5; me.h += Math.max(-t * dt, Math.min(t * dt, d)); return A.ride ? Math.min(1, (end ? .12 + l / 26 : 1)) * (Math.abs(d) > .5 ? .5 : 1) : Math.abs(d) > .9 ? .45 : (A.R === FOOT || A.R === BACK) && !LANE.includes(p) ? 1.4 : 1;     // a little faster on the long way from the gate
 }
 
@@ -95,7 +95,7 @@ function frame(dt, t) { wall = all();
   if (on) { on.at(me.x, me.y, me.h); on.step(Math.abs(real) < 25 ? real * dt : 0, dt); on.shade(); man.ride(on, me.x, me.y, me.h, t); } else { man.root.position.x = me.x; man.root.position.z = -me.y; man.root.rotation.y = -me.h; man.step(dt, Math.abs(real) < 11 ? real : me.v, .04); }
   { const inn = me.x > 15 && me.x < 100 && me.y > -70 && me.y < 38; if (inn !== wasIn) light(inn); if (!inn) five[4].position.set(me.x - Math.sin(me.view) * 7, 12, -(me.y - Math.cos(me.view) * 7)); }
   // camera stays behind the person and comes closer if a wall is in the way
-  const tall = cam.aspect < 1, room_ = me.x > 15 && me.x < 100 && me.y > -70 && me.y < 38, lane = me.x > -4 && me.x < 16 && me.y > -66 && me.y < 16, want = on ? on.far + (tall ? 3 : 0) : room_ ? 12 : lane ? 12.5 : tall ? 15.5 : 15, s = Math.sin(me.view), c = Math.cos(me.view), side = tall ? 0 : 1, hx = me.x + c * side * .4, hy = me.y - s * side * .4; base += ((room_ ? .13 : lane ? .07 : .2) - base) * (snap ? 1 : e(0, 1.6)); let D = want; for (let d = 1.5; d <= want; d += .5) { const z = 5.6 + d * (base + pitch * .5); if (!free(hx - s * d, hy - c * d, z)) { D = Math.max(2.6, d - .8); break; } } dist += (D - dist) * (snap ? 1 : e(0, D < dist ? 12 : 2.5));
+  const tall = cam.aspect < 1, room_ = me.x > 15 && me.x < 100 && me.y > -70 && me.y < 38, lane = me.x > -4 && me.x < 16 && me.y > -66 && me.y < 16, want = auto && auto.look > 0 ? 1 : on ? on.far + (tall ? 3 : 0) : room_ ? 12 : lane ? 12.5 : tall ? 15.5 : 15, s = Math.sin(me.view), c = Math.cos(me.view), side = tall ? 0 : 1, hx = me.x + c * side * .4, hy = me.y - s * side * .4; base += ((room_ ? .13 : lane ? .07 : .2) - base) * (snap ? 1 : e(0, 1.6)); let D = want; for (let d = 1.5; d <= want; d += .5) { const z = 5.6 + d * (base + pitch * .5); if (!free(hx - s * d, hy - c * d, z)) { D = Math.max(2.6, d - .8); break; } } dist += (D - dist) * (snap ? 1 : e(0, D < dist ? 12 : 2.5));
   eye.set(hx - s * dist + c * side * .6, Math.max(1.2, 5.6 + dist * (base + pitch * .5)), -(hy - c * dist - s * side * .6)); at.set(me.x + s * 14 + c * side, (tall ? 5 : 4.6) - pitch * 13, -(me.y + c * 14 - s * side)); cam.position.copy(eye); cam.lookAt(at); man.root.visible = dist > 3.2; dome.position.copy(cam.position); snap = false; world.tick(t); renderer.render(scene, cam);
 }
 function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, ratio)); renderer.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 68 : 56; cam.updateProjectionMatrix(); } let ratio = Math.min(devicePixelRatio || 1, phone ? 1.6 : 2); addEventListener('resize', size); size();
