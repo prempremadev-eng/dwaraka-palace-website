@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dwaraka Palace: 30 டிசம்பர் 2026 வெஸ்டர்ன் அலங்காரம்</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#1b1712;color:#f3ead9}
+header{position:sticky;top:0;background:#1b1712f2;padding:8px 12px;z-index:5;border-bottom:1px solid #3a3226;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:16px;margin:0;width:100%}a{color:#e6c37a}
+button{font:inherit;font-size:15px;padding:6px 16px;border-radius:18px;border:1px solid #6b5a3c;background:#2a241c;color:#f3ead9;cursor:pointer}
+button.on{background:#e6c37a;color:#1b1712;font-weight:600}
+.g{display:grid;gap:12px;padding:10px}figure{margin:0;background:#2a241c;border-radius:8px;overflow:hidden}
+img{width:100%;max-height:calc(100vh - 120px);object-fit:contain;background:#000;display:block}
+figcaption{padding:6px 10px;font-size:14px}</style></head><body>
+<header><h1>30 டிசம்பர் 2026 · வெஸ்டர்ன் அலங்காரம் (பகல்) <a href="../../index.html">← முகப்பு</a></h1><span id="tabs"></span></header>
+<div class="g" id="m"></div>
+<script>
+const A='A: இந்தியா ட்ரெண்ட் (இண்டோ-வெஸ்டர்ன்)',B='B: முழு வெஸ்டர்ன்',C='C: ட்ராபிக்கல் (பீச் ஸ்டைல்)',K='கலை (ஆர்ட்)';
+const T={
+munpakkam:['முன்பக்கம்',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C],['04-kalai-art-gallery',K+' · ஓவியக் காட்சி நடை'],['05-kalai-sculpture-garden',K+' · இத்தாலிய சிலைத் தோட்டம்']]],
+nuzhaivu:['மண்டப நுழைவு',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C]]],
+manamedai:['மணமேடை',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C],['04-a-sofa',A+' · தம்பதி சோஃபா'],['05-b-sofa',B+' · தம்பதி சோஃபா'],['06-c-peacock-chair',C+' · மயில் நாற்காலிகள்'],['07-kalai-logic-oviyam',K+' · இருபுறமும் உறவினர் நிற்க இடம், ஹோமம் அருகே மனை'],['08-kalai-modern-art',K+' · மாடர்ன் ஆர்ட், பூ மேகம்']]],
+beach:['பீச்',[['01-mandapam-a','கடல் மண்டபம் · '+A],['02-mandapam-b','கடல் மண்டபம் · '+B],['03-mandapam-c','கடல் மண்டபம் · '+C],['04-haldi-a','ஹல்தி மேடை · '+A],['05-haldi-b','ஹல்தி மேடை · '+B],['06-haldi-c','ஹல்தி மேடை · '+C]]],
+selfie:['பீச் செல்ஃபி பாயிண்ட்',[['01-gold-ring','தங்க வளையம்'],['02-periya-frame','பெரிய படச்சட்டம் + படகு பெஞ்ச்'],['03-oonjal','தேக்கு மர ஊஞ்சல்'],['04-santorini-suvar',K+' · சான்டோரினி சுவர்'],['05-kadalukku-kadhavu',K+' · கடலுக்குக் கதவு'],['06-alai-sculpture',K+' · அலை சிற்பம்'],['07-stained-glass',K+' · வண்ணக் கண்ணாடி வளைவு'],['08-mosaic-bench',K+' · மொசைக் பெஞ்ச்']]]};
+tabs.innerHTML=Object.entries(T).map(([k,[n]])=>`<button id="b-${k}" onclick="show('${k}')">${n}</button>`).join(' ');
+function show(k){for(const x in T)document.getElementById('b-'+x).className=x===k?'on':'';
+m.innerHTML=T[k][1].map(([f,c],i)=>`<figure><img src="${k}/${f}.jpg?v=1" loading="lazy" alt=""><figcaption>${i+1}. ${c} · AI மாதிரிப் படம்</figcaption></figure>`).join('');scrollTo(0,0)}
+show('munpakkam');</script></body></html>
