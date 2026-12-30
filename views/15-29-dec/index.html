@@ -32,6 +32,9 @@ figcaption{padding:6px 10px;font-size:14px}.w{padding:40px;text-align:center;opa
 ['15-beach-design2-oonjal-mehendi.jpg','பீச்'],
 ['16-beach-kadal-mandapam-closeup.jpg','பீச்'],
 ['17-beach-haldi-medai-closeup.jpg','பீச்']];
+const N=[
+['03-vaasal-pakkaththula-andhi.jpg','வாசல் · அந்தி நேரம் (மாலை 6:45)'],
+['03-vaasal-pakkaththula-iravu.jpg','வாசல் · முழு இரவு (இரவு 8:30)']];
 function show(k){bd.className=k==='day'?'on':'';bn.className=k==='night'?'on':'';
-m.innerHTML=k==='day'?P.map(([f,c],i)=>`<figure><img src="day/${f}?v=4" loading="lazy" alt=""><figcaption>${i+1}. ${c} · AI மாதிரிப் படம்</figcaption></figure>`).join(''):'<p class="w">🌙 இரவு போட்டோக்கள் தயாராகிக் கொண்டிருக்கின்றன.</p>'}
+m.innerHTML=k==='day'?P.map(([f,c],i)=>`<figure><img src="day/${f}?v=4" loading="lazy" alt=""><figcaption>${i+1}. ${c} · AI மாதிரிப் படம்</figcaption></figure>`).join(''):N.map(([f,c],i)=>`<figure><img src="night/${f}?v=1" loading="lazy" alt=""><figcaption>${i+1}. ${c} · AI மாதிரிப் படம்</figcaption></figure>`).join('')+'<p class="w">🌙 மற்ற இடங்களின் இரவு போட்டோக்கள் தயாராகிக் கொண்டிருக்கின்றன.</p>'}
 show('day');</script></body></html>
