@@ -13,9 +13,9 @@ figcaption{padding:6px 10px;font-size:14px}</style></head><body>
 <script>
 const A='A: இந்தியா ட்ரெண்ட் (இண்டோ-வெஸ்டர்ன்)',B='B: முழு வெஸ்டர்ன்',C='C: ட்ராபிக்கல் (பீச் ஸ்டைல்)',K='கலை (ஆர்ட்)';
 const T={
-munpakkam:['முன்பக்கம்',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C],['04-kalai-art-gallery',K+' · ஓவியக் காட்சி நடை'],['05-kalai-sculpture-garden',K+' · இத்தாலிய சிலைத் தோட்டம்']]],
+munpakkam:['முன்பக்கம்',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C],['04-kalai-art-gallery',K+' · ஓவியக் காட்சி நடை'],['05-kalai-sculpture-garden',K+' · இத்தாலிய சிலைத் தோட்டம்'],['06-kalai-art-deco',K+' · ஆர்ட் டெகோ (கருப்பு-தங்கம்)']]],
 nuzhaivu:['மண்டப நுழைவு',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C]]],
-manamedai:['மணமேடை',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C],['04-a-sofa',A+' · தம்பதி சோஃபா'],['05-b-sofa',B+' · தம்பதி சோஃபா'],['06-c-peacock-chair',C+' · மயில் நாற்காலிகள்'],['07-kalai-logic-oviyam',K+' · இருபுறமும் உறவினர் நிற்க இடம், ஹோமம் அருகே மனை'],['08-kalai-modern-art',K+' · மாடர்ன் ஆர்ட், பூ மேகம்']]],
+manamedai:['மணமேடை',[['01-a-india-trend',A],['02-b-pure-western',B],['03-c-tropical',C],['04-a-sofa',A+' · தம்பதி சோஃபா'],['05-b-sofa',B+' · தம்பதி சோஃபா'],['06-c-peacock-chair',C+' · மயில் நாற்காலிகள்'],['07-kalai-logic-oviyam',K+' · இருபுறமும் உறவினர் நிற்க இடம், ஹோமம் அருகே மனை'],['08-kalai-modern-art',K+' · மாடர்ன் ஆர்ட், பூ மேகம்'],['09-kalai-renaissance-fresco',K+' · ரினைசான்ஸ் வான ஓவியம்']]],
 beach:['பீச்',[['01-mandapam-a','கடல் மண்டபம் · '+A],['02-mandapam-b','கடல் மண்டபம் · '+B],['03-mandapam-c','கடல் மண்டபம் · '+C],['04-haldi-a','ஹல்தி மேடை · '+A],['05-haldi-b','ஹல்தி மேடை · '+B],['06-haldi-c','ஹல்தி மேடை · '+C]]],
 selfie:['பீச் செல்ஃபி பாயிண்ட்',[['01-gold-ring','தங்க வளையம்'],['02-periya-frame','பெரிய படச்சட்டம் + படகு பெஞ்ச்'],['03-oonjal','தேக்கு மர ஊஞ்சல்'],['04-santorini-suvar',K+' · சான்டோரினி சுவர்'],['05-kadalukku-kadhavu',K+' · கடலுக்குக் கதவு'],['06-alai-sculpture',K+' · அலை சிற்பம்'],['07-stained-glass',K+' · வண்ணக் கண்ணாடி வளைவு'],['08-mosaic-bench',K+' · மொசைக் பெஞ்ச்']]]};
 tabs.innerHTML=Object.entries(T).map(([k,[n]])=>`<button id="b-${k}" onclick="show('${k}')">${n}</button>`).join(' ');
